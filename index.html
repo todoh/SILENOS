@@ -1,432 +1,319 @@
-<!DOCTYPE html>
-<html lang="es" class="scroll-smooth">
+<!doctype html>
+<html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SILENOS</title>
- 
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0KWWBWB4MS"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-
-      gtag('config', 'G-0KWWBWB4MS');
-    </script>
-    <meta http-equiv="cache-control" content="no-cache">
-    <meta http-equiv="expires" content="0">
-    <meta http-equiv="pragma" content="no-cache">
-
-  <!-- Título y descripción para la vista previa -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SILENOS · Historias, libros y herramientas para crear</title>
+  <meta name="description" content="Descubre las series, libros y aplicaciones de Silenos. Explora Play, Biblioteca, Herramientas y Crea.">
+  <meta name="theme-color" content="#080808">
+  <link rel="canonical" href="https://www.silenos.es/">
+  <link rel="icon" href="./favicon.ico">
   <meta property="og:title" content="SILENOS">
-  <meta property="og:description" content="La belleza de la síntesis en su estado puro.">
+  <meta property="og:description" content="Historias, libros y herramientas para crear.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.silenos.es/">
-
-  <!-- Imagen de portada (Open Graph / WhatsApp / Facebook / LinkedIn) -->
   <meta property="og:image" content="https://www.silenos.es/portada.png">
-  <meta property="og:image:secure_url" content="https://www.silenos.es/portada.png">
-  <meta property="og:image:type" content="image/png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-
-  <!-- Vista previa para Twitter / X -->
+  <meta property="og:image:width" content="2560">
+  <meta property="og:image:height" content="1440">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="SILENOS">
-  <meta name="twitter:description" content="La belleza de la síntesis en su estado puro.">
+  <meta name="twitter:description" content="Historias, libros y herramientas para crear.">
   <meta name="twitter:image" content="https://www.silenos.es/portada.png">
-
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
-    
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        serif: ['"Roboto"', 'sans-serif'],
-                        sans: ['"Roboto"', 'sans-serif'],
-                    },
-                    colors: {
-                        silenos: {
-                            white: '#FFFFFF',
-                            black: '#000000',
-                            gray: '#707070',
-                            lightGray: '#F5F5F5',
-                            darkGray: '#111111',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* Desvanecimiento y transiciones puras */
-        * {
-            transition: background-color 0.4s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-        }
-        /* Ocultar barra de scroll manteniendo navegación táctil/rueda */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        /* Crystal Design Blanco Minimalista */
-        .glass-panel {
-            background: rgba(255, 255, 255, 0.45);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.6);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.04);
-        }
-        .dark .glass-panel {
-            background: rgba(17, 17, 17, 0.55);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-        }
-        .glass-card {
-            background: rgba(255, 255, 255, 0.3);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.5);
-        }
-        .dark .glass-card {
-            background: rgba(255, 255, 255, 0.03);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-        }
-        .glass-card:hover {
-            background: rgba(255, 255, 255, 0.6);
-            border-color: rgba(255, 255, 255, 0.9);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-        }
-        .dark .glass-card:hover {
-            background: rgba(255, 255, 255, 0.07);
-            border-color: rgba(255, 255, 255, 0.15);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-        }
-    </style>
-    <script type="text/javascript" data-cmp-ab="1" src="https://cdn.consentmanager.net/delivery/autoblocking/420cc2acd22a4.js" data-cmp-host="b.delivery.consentmanager.net" data-cmp-cdn="cdn.consentmanager.net" data-cmp-codesrc="0"></script>
-<style>
-.play-carousel{margin-top:2.75rem}.play-carousel-track{display:grid;grid-template-columns:minmax(0,.16fr) minmax(0,1fr) minmax(0,.16fr);gap:1rem;align-items:center}.play-slide{padding:0;border:0;border-radius:.55rem;overflow:hidden;background:#111;cursor:pointer;opacity:.48;transition:opacity .25s,transform .25s;line-height:0}.play-slide:hover,.play-slide:focus-visible{opacity:.8}.play-slide[aria-current="true"]{opacity:1;box-shadow:0 16px 40px #0002}.play-slide img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.play-carousel-controls{display:flex;align-items:center;justify-content:center;gap:1.2rem;margin-top:1.25rem}.play-carousel-controls>button{font-size:1.15rem;color:inherit;opacity:.55;line-height:1;padding:.35rem}.play-carousel-controls>button:hover{opacity:1}.play-carousel-dots{display:flex;align-items:center;gap:.6rem}.play-carousel-dots button{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.25;transition:opacity .2s,transform .2s}.play-carousel-dots button[aria-current="true"]{opacity:.9;transform:scale(1.3)}.play-carousel button:focus-visible{outline:2px solid #a82832;outline-offset:4px}@media(max-width:600px){.play-carousel-track{grid-template-columns:minmax(0,.08fr) minmax(0,1fr) minmax(0,.08fr);gap:.5rem}.play-slide{border-radius:.35rem}}
-.play-lightbox{width:min(95vw,1600px);max-width:none;max-height:95vh;padding:0;border:0;border-radius:.5rem;background:transparent;overflow:visible}.play-lightbox::backdrop{background:rgba(0,0,0,.88)}.play-lightbox button{display:block;width:100%;padding:0;border:0;background:transparent;cursor:zoom-out}.play-lightbox img{display:block;width:100%;max-height:92vh;object-fit:contain;border-radius:.5rem}.play-slide[aria-current="true"]{cursor:zoom-in}
-</style>
+  <link rel="stylesheet" href="./portada.css?v=5">
+  <script src="./portada.js?v=4" defer></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-0KWWBWB4MS"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-0KWWBWB4MS');
+  </script>
+  <script data-cmp-ab="1" src="https://cdn.consentmanager.net/delivery/autoblocking/420cc2acd22a4.js" data-cmp-host="b.delivery.consentmanager.net" data-cmp-cdn="cdn.consentmanager.net" data-cmp-codesrc="0"></script>
 </head>
-
-<body class="bg-silenos-white text-silenos-black dark:bg-silenos-black dark:text-silenos-white font-sans selection:bg-silenos-black selection:text-silenos-white dark:selection:bg-silenos-white dark:selection:text-silenos-black antialiased min-h-screen flex flex-col justify-between overflow-x-hidden">
-
-    <header class="fixed top-0 left-0 w-full z-50 bg-white/60 dark:bg-black/60 backdrop-blur-md border-b border-white/40 dark:border-white/5">
-        <div class="max-w-6xl mx-auto px-8 md:px-16 h-24 flex items-center justify-between">
-            <a href="#inicio" class="group flex items-baseline space-x-1">
-                <span class="font-serif text-2xl tracking-[0.4em] font-light">SILEN<span style="color: rgb(131, 20, 20);" class="font-serif text-2xl tracking-[0.4em] font-light">OS</span></span>
-                <span class="text-[10px] tracking-widest text-silenos-gray font-sans font-light">.ES</span>
-            </a>
-
-            <nav class="hidden md:flex items-center space-x-12 text-[11px] uppercase tracking-[0.25em] font-light">
-                <a href="#proyecto" class="hover:text-silenos-gray transition-colors">Proyecto</a>
-                <a href="#autores" class="hover:text-silenos-gray transition-colors">Autores</a>
-                <a href="#biblioteca" class="hover:text-silenos-gray transition-colors">Biblioteca</a>
-                <a href="#silenos-play" class="hover:text-silenos-gray transition-colors">Play</a>
-            </nav>
-
-            <div class="flex items-center space-x-6">
-                <button id="theme-toggle" class="text-[10px] uppercase tracking-widest text-silenos-gray hover:text-silenos-black dark:hover:text-silenos-white transition-colors" aria-label="Cambiar Tema">
-                    <span id="theme-text-light" class="hidden">Light</span>
-                    <span id="theme-text-dark" class="hidden">Dark</span>
-                </button>
-                
-                <button id="mobile-menu-btn" class="md:hidden text-[11px] uppercase tracking-widest text-silenos-gray hover:text-silenos-black dark:hover:text-silenos-white" aria-label="Menú">
-                    Menú
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <div id="mobile-menu" class="fixed inset-0 z-40 bg-silenos-white/90 dark:bg-silenos-black/90 backdrop-blur-2xl flex flex-col justify-center px-12 space-y-8 text-2xl font-serif tracking-[0.1em] transform translate-x-full transition-transform duration-500 ease-in-out md:hidden">
-        <a href="#proyecto" class="mobile-link hover:text-silenos-gray transition-colors">El Proyecto</a>
-        <a href="#autores" class="mobile-link hover:text-silenos-gray transition-colors">Los Autores</a>
-        <a href="#biblioteca" class="mobile-link hover:text-silenos-gray transition-colors">Biblioteca</a>
-        <a href="#silenos-play" class="mobile-link hover:text-silenos-gray transition-colors">Play</a>
+<body id="inicio">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="#inicio" aria-label="Silenos, inicio">SILEN<span>OS</span></a>
+      <nav class="primary-nav" aria-label="Navegación principal">
+        <a href="https://www.silenos.es/play/">Play</a>
+        <a href="https://www.silenos.es/biblioteca/">Biblioteca</a>
+        <a href="https://www.silenos.es/herramientas/">Herramientas</a>
+        <a href="https://www.silenos.es/crea/">Crea</a>
+      </nav>
     </div>
+  </header>
 
-    <main class="flex-grow pt-24">
-        
-        <section id="inicio" class="min-h-[85vh] flex flex-col justify-center px-8 md:px-16 max-w-6xl mx-auto relative">
-            <div class="max-w-4xl py-20 space-y-12 glass-panel p-10 md:p-16 rounded-3xl">
-                <span class="text-[10px] uppercase tracking-[0.4em] text-silenos-gray font-light block">SÍNTESIS EDITORIAL & ALGORITMIA</span>
-                
-                <h1 class="font-serif text-5xl sm:text-7xl lg:text-8xl leading-[1.05] font-light tracking-tight">
-                    La belleza de la síntesis en su estado <span class="italic font-light text-silenos-gray">puro</span>.
-                </h1>
-                
-                <p class="text-silenos-gray dark:text-neutral-400 text-sm md:text-base max-w-2xl font-light leading-relaxed tracking-wide">
-                    Un espacio donde los libros dialogan con el desarrollo digital. Sin artificios ni simulaciones superfluas. El valor desnudo del contenido, las mentes creadoras y la precisión técnica de nuestras arquitecturas lógicas.
-                </p>
-                
-                <div id="proyecto" class="scroll-mt-32 pt-6 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
-                    <div class="lg:col-span-4">
-                    <span class="text-[10px] uppercase tracking-[0.4em] text-silenos-gray font-light block mb-4">01 / ENFOQUE</span>
-                    <h2 class="font-serif text-3xl md:text-4xl font-light tracking-tight">El Proyecto Silenos</h2>
-                                    </div>
-                    <div class="lg:col-span-8 space-y-6 text-silenos-gray dark:text-neutral-400 font-light leading-relaxed text-sm md:text-base tracking-wide">
-                    <p>
-                        Silenos es un manifiesto de resistencia contra la saturación digital y el adorno innecesario. Creemos en la pureza del diseño, en la relevancia de las palabras impresas y en la eficiencia silenciosa del código estructurado. No creamos interfaces cargadas de adornos; proyectamos herramientas y libros pensados para perdurar.
-                    </p>
-                    <p>
-                        Este nodo central unifica dos dimensiones aparentemente distantes pero íntimamente ligadas: el rigor estético de la biblioteca de libros impresos y la precisión aséptica de nuestros motores lógicos de análisis de datos y procesamiento de voz. Sin adornos interactivos absurdos, proporcionamos el acceso directo a los espacios de ejecución óptimos de cada una de nuestras divisiones.
-                    </p>
-                                    </div>
-                </div>
-                <div class="flex flex-wrap gap-10 pt-4 text-[11px] uppercase tracking-[0.25em] font-light">
-                    <a href="https://www.silenos.es/biblioteca/" target="_blank" rel="noopener noreferrer" class="hover:text-silenos-gray transition-colors">
-                        Explorar Biblioteca →
-                    </a>
-                </div>
+  <main id="contenido">
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-story" data-opening>
+          <div class="hero-stage">
+            <div class="hero-layout">
+              <div class="hero-copy">
+                <p class="section-label">Cultura y creación digital</p>
+                <h1>Mundos para <br class="desktop-break"><em>descubrir<span>.</span></em></h1>
+                <p class="hero-description">Historias para ver. Libros para explorar. Herramientas para hacer realidad tus ideas.</p>
+                <a class="button button-light" href="#silenos-play" data-explore>Explorar Silenos</a>
+              </div>
+              <picture class="hero-circle" aria-hidden="true">
+                <source media="(prefers-reduced-motion: reduce)" srcset="./portada-medios/circulo-silen.webp">
+                <img src="./portada-medios/circulo-silen.gif" width="500" height="500" alt="" fetchpriority="high" decoding="async">
+              </picture>
             </div>
-        </section>
-
-        <section id="biblioteca" class="py-24 px-8 md:px-16 max-w-6xl mx-auto">
-            <div class="glass-panel p-10 md:p-16 rounded-3xl">
-                <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 space-y-6 md:space-y-0">
-                    <div class="space-y-4">
-                        <span class="text-[10px] uppercase tracking-[0.4em] text-silenos-gray font-light block">02 / PUBLICACIONES</span>
-                        <h2 class="font-serif text-3xl md:text-4xl font-light tracking-tight">Biblioteca</h2>
-                    </div>
-                    <a href="https://www.silenos.es/biblioteca/" target="_blank" rel="noopener noreferrer" class="group text-[11px] uppercase tracking-[0.25em] font-light hover:text-silenos-gray transition-colors">
-                        Ir a silenos.es/biblioteca <span class="inline-block transform group-hover:translate-x-1 transition-transform">→</span>
-                    </a>
-                </div>
-
-                <p class="text-silenos-gray dark:text-neutral-400 font-light tracking-wide leading-relaxed">
-                    La biblioteca de Silenos constituye la materialización física de un universo literario coordinado por Cristina Lobo y Manuel Rodsua bajo el sello de La Tejedora de Mundos. Editados con una rigurosa pureza formal y concebidos para convivir de forma orgánica con nuestro ecosistema computacional, estos volúmenes abarcan desde la ciencia ficción experimental y la investigación histórica hasta narrativas interactivas y arquitecturas de diseño procedural. Cada obra funciona como un registro tangible e independiente en papel, un punto de convergencia donde la palabra desnudada y la documentación estructural se consolidan en distribución global.
-                </p>
-
-                <div class="grid grid-flow-col auto-cols-[minmax(8.5rem,1fr)] md:grid-flow-row md:grid-cols-4 md:auto-cols-auto gap-5 md:gap-7 mt-12 overflow-x-auto no-scrollbar pb-2" aria-label="Libros destacados de la biblioteca">
-                    <a href="https://www.silenos.es/biblioteca/" target="_blank" rel="noopener noreferrer" class="group block" aria-label="Abrir Soberanía Kushita en la Biblioteca">
-                        <img src="book-book-c7027c03.jpg" alt="Portada de Soberanía Kushita" loading="lazy" decoding="async" class="w-full aspect-[2/3] object-contain bg-black rounded-lg shadow-lg transition-transform duration-300 group-hover:-translate-y-1">
-                    </a>
-                    <a href="https://www.silenos.es/biblioteca/" target="_blank" rel="noopener noreferrer" class="group block" aria-label="Abrir Fauno en la Biblioteca">
-                        <img src="book-book-d03d55a5.jpg" alt="Portada de Fauno" loading="lazy" decoding="async" class="w-full aspect-[2/3] object-contain bg-black rounded-lg shadow-lg transition-transform duration-300 group-hover:-translate-y-1">
-                    </a>
-                    <a href="https://www.silenos.es/biblioteca/" target="_blank" rel="noopener noreferrer" class="group block" aria-label="Abrir Arandela Colocada en la Biblioteca">
-                        <img src="book-book-76753f33.jpg" alt="Portada de Arandela Colocada" loading="lazy" decoding="async" class="w-full aspect-[2/3] object-contain bg-black rounded-lg shadow-lg transition-transform duration-300 group-hover:-translate-y-1">
-                    </a>
-                    <a href="https://www.silenos.es/biblioteca/" target="_blank" rel="noopener noreferrer" class="group block" aria-label="Abrir Criptografía y lenguaje oculto en la Biblioteca">
-                        <img src="book-book-807ef6f0.jpg" alt="Portada de Criptografía y lenguaje oculto" loading="lazy" decoding="async" class="w-full aspect-[2/3] object-contain bg-black rounded-lg shadow-lg transition-transform duration-300 group-hover:-translate-y-1">
-                    </a>
-                </div>
+            <div class="hero-film" aria-hidden="true">
+              <img src="./portada-medios/arandela-apertura.webp" width="710" height="397" alt="" decoding="async">
+              <div class="hero-film-title"><span>Silenos Play</span><strong>Arandela Colocada</strong></div>
             </div>
-        </section>
-
-        <section id="silenos-play" class="py-24 px-8 md:px-16 max-w-6xl mx-auto">
-            <div class="glass-panel p-10 md:p-16 rounded-3xl">
-                <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 space-y-6 md:space-y-0">
-                    <div class="space-y-4">
-                        <span class="text-[10px] uppercase tracking-[0.4em] text-silenos-gray font-light block">03 / AUDIOVISUAL</span>
-                        <h2 class="font-serif text-3xl md:text-4xl font-light tracking-tight">Play</h2>
-                    </div>
-                    <a href="https://www.silenos.es/play" target="_blank" class="group text-[11px] uppercase tracking-[0.25em] font-light hover:text-silenos-gray transition-colors">
-                        Ir a silenos.es/play <span class="inline-block transform group-hover:translate-x-1 transition-transform">→</span>
-                    </a>
-                </div>
-
-                <p class="text-silenos-gray dark:text-neutral-400 font-light tracking-wide leading-relaxed">
-                    Descubre las películas, series y álbumes creados por las compañeras y compañeros del proyecto Silenos. Un espacio para disfrutar de nuestras historias, imágenes y música.
-                </p>
-                <div class="play-carousel" aria-label="Imágenes de Play" role="region" aria-roledescription="carrusel">
-                    <div class="play-carousel-track">
-                        <button type="button" class="play-slide" data-play-slide="0" aria-label="Ver portada de Play"><img src="silenos-play-portada.jpeg" alt="Portada de Play" loading="lazy" decoding="async"></button>
-                        <button type="button" class="play-slide" data-play-slide="1" aria-label="Ver catálogo de series"><img src="silenos-play-series.jpeg" alt="Catálogo de series en Play" loading="lazy" decoding="async"></button>
-                        <button type="button" class="play-slide" data-play-slide="2" aria-label="Ver reproductor de capítulos"><img src="silenos-play-reproductor.jpeg" alt="Reproductor de capítulos de Play" loading="lazy" decoding="async"></button>
-                    </div>
-                    <div class="play-carousel-controls">
-                        <div class="play-carousel-dots" aria-label="Elegir imagen">
-                            <button type="button" data-play-dot="0" aria-label="Mostrar portada"></button>
-                            <button type="button" data-play-dot="1" aria-label="Mostrar catálogo de series"></button>
-                            <button type="button" data-play-dot="2" aria-label="Mostrar reproductor"></button>
-                        </div>
-                    </div>
-                    <span class="sr-only" data-play-status aria-live="polite"></span>
-                </div>
-            </div>
-        </section>
-
-        <!-- Sección Cartas -->
-
-        <!-- Sección Herramientas (Pública y accesible) -->
-
-
-        <section id="autores" class="py-24 px-8 md:px-16 max-w-6xl mx-auto">
-            <div class="space-y-4 mb-16">
-                <span class="text-[10px] uppercase tracking-[0.4em] text-silenos-gray font-light block">04 / LOS CREADORES</span>
-                <h2 class="font-serif text-3xl md:text-4xl font-light tracking-tight">Autores de la Casa</h2>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
-                <div class="glass-panel p-8 rounded-3xl space-y-6">
-                    <div class="w-full flex justify-start mix-blend-multiply dark:mix-blend-normal opacity-90 dark:opacity-85 filter grayscale contrast-125 transition-all duration-300 hover:grayscale-0 hover:opacity-100">
-                        <img src="manuel.png" alt="Manuel Rodsua" class="w-48 h-auto object-contain">
-                    </div>
-                    <div class="flex justify-between items-baseline">
-                        <h3 class="font-serif text-2xl font-light tracking-wide">Manuel Rodsua</h3>
-                        <span class="text-[10px] font-mono text-silenos-gray"></span>
-                    </div>
-                    <span class="text-[10px] uppercase tracking-widest text-silenos-gray block font-light">Fundador · Desarrollador · Escritor · Diseño</span>
-                    <p class="text-xs md:text-sm text-silenos-gray dark:text-neutral-400 font-light leading-relaxed tracking-wide">
-                        Arquitecto del sistema SILENOS. Programa los puentes entre la palabra escrita y el código, defendiendo la soberanía local y la privacidad absoluta.
-                    </p>
-                </div>
-
-                <div class="glass-panel p-8 rounded-3xl space-y-6">
-                    <div class="w-full flex justify-start mix-blend-multiply dark:mix-blend-normal opacity-90 dark:opacity-85 filter grayscale contrast-125 transition-all duration-300 hover:grayscale-0 hover:opacity-100">
-                        <img src="cristina.png" alt="Cristina Lobo" class="w-48 h-auto object-contain">
-                    </div>
-                    <div class="flex justify-between items-baseline">
-                        <h3 class="font-serif text-2xl font-light tracking-wide">Cristina Lobo</h3>
-                        <span class="text-[10px] font-mono text-silenos-gray"></span>
-                    </div>
-                    <span class="text-[10px] uppercase tracking-widest text-silenos-gray block font-light">Co-Creadora · Diseño · Escritora · Creatividad</span>
-                    <p class="text-xs md:text-sm text-silenos-gray dark:text-neutral-400 font-light leading-relaxed tracking-wide">
-                        Tejedora visual y narrativa del proyecto. Diseña el lenguaje, los símbolos y la cosmología que dan forma a cada mundo dentro y fuera del editor.
-                    </p>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <footer class="py-24 px-8 md:px-16 bg-silenos-white dark:bg-silenos-black border-t border-black/5 dark:border-white/5">
-        <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-12 items-start">
-            
-            <div class="md:col-span-4 space-y-3">
-                <span class="font-serif text-xl tracking-[0.2em] font-light block">SILEN<span style="color: rgb(131, 20, 20);" >OS</span></span>
-                <p class="text-[11px] text-silenos-gray font-light leading-relaxed max-w-xs tracking-wide">
-                    Plataforma interactiva con inteligencia artificial y herramientas narrativas basadas en Ollama, Gemini, Pollination y DeepSeek. Diseñada para la creación de libros, análisis de datos y procesamiento de voz.
-                </p>
-            </div>
-
-            <div class="md:col-span-4 space-y-4 text-[10px] font-mono text-silenos-gray">
-                <span class="text-[9px] uppercase tracking-widest text-silenos-black dark:text-silenos-white font-sans block">Sistemas</span>
-                <div class="grid grid-cols-2 gap-y-2 gap-x-4">
-                    <a href="https://www.silenos.es/biblioteca/" target="_blank" rel="noopener noreferrer" class="hover:text-silenos-black dark:hover:text-silenos-white">/biblioteca</a>
-                    <a href="https://www.silenos.es/play" target="_blank" class="hover:text-silenos-black dark:hover:text-silenos-white">/play</a>
-                    <a href="https://www.silenos.es/cartasilen/" target="_blank" class="hover:text-silenos-black dark:hover:text-silenos-white">/cartasilen</a>
-                    <a href="https://www.silenos.es/3" target="_blank" class="hover:text-silenos-black dark:hover:text-silenos-white">/3</a>
-                    <a href="https://www.silenos.es/maker" target="_blank" class="hover:text-silenos-black dark:hover:text-silenos-white">/maker</a>
-                    <a href="https://www.silenos.es/4" target="_blank" class="hover:text-silenos-black dark:hover:text-silenos-white">/4</a>
-                    <a href="https://www.silenos.es/merkados" target="_blank" class="hover:text-silenos-black dark:hover:text-silenos-white">/merkados</a>
-                    <a href="https://www.silenos.es/voz" target="_blank" class="hover:text-silenos-black dark:hover:text-silenos-white">/voz</a>
-                    <a href="https://www.silenos.es/escaleta" target="_blank" class="hover:text-silenos-black dark:hover:text-silenos-white">/escaleta</a>
-                    <a href="https://www.silenos.es/ensayo" target="_blank" class="hover:text-silenos-black dark:hover:text-silenos-white">/ensayo</a>
-                    <a href="https://www.silenos.es/libro" target="_blank" class="hover:text-silenos-black dark:hover:text-silenos-white">/novela</a>
-                    <a href="https://www.silenos.es/librojuego" target="_blank" class="hover:text-silenos-black dark:hover:text-silenos-white">/librojuego</a>
-                    <a href="https://www.silenos.es/nexus" target="_blank" class="hover:text-silenos-black dark:hover:text-silenos-white">/nexus</a>
-                    <a href="https://www.silenos.es/visuales" target="_blank" class="hover:text-silenos-black dark:hover:text-silenos-white">/visuales</a>
-                    <a href="https://www.silenos.es/ilustrador" target="_blank" class="hover:text-silenos-black dark:hover:text-silenos-white">/ilustrador</a>
-                </div>
-            </div>
-
-            <div class="md:col-span-4 space-y-3 md:text-right">
-                <span class="text-[9px] uppercase tracking-widest text-silenos-black dark:text-silenos-white font-sans block">Contacto</span>
-                <a href="mailto:info@silenos.es" class="text-xs text-silenos-gray hover:text-silenos-black dark:hover:text-silenos-white block tracking-widest">silensystem@gmail.com</a>
-                <p class="text-[9px] text-silenos-gray font-mono mt-4">© 2026 SILENOS. BIENESTAR Y PERFECCIÓN PARA TODAS LAS PARTES DEL TODO. TODOS LOS DERECHOS RESERVADOS.</p>
-            </div>
+          </div>
         </div>
-    </footer>
+        <nav class="section-index" aria-label="Secciones de la portada">
+          <a href="#silenos-play"><strong>Play</strong><span>Series, cine y música</span></a>
+          <a href="#biblioteca"><strong>Biblioteca</strong><span>Libros y librojuegos</span></a>
+          <a href="#herramientas"><strong>Herramientas</strong><span>Utilidades web</span></a>
+          <a href="#crea"><strong>Crea</strong><span>Aplicaciones y proyectos</span></a>
+        </nav>
+      </div>
+    </section>
 
-    <div id="toast" class="fixed bottom-8 right-8 z-50 transform translate-y-12 opacity-0 pointer-events-none transition-all duration-300 text-[10px] font-mono tracking-widest uppercase text-silenos-black bg-silenos-lightGray dark:text-silenos-white dark:bg-silenos-darkGray px-4 py-2 rounded-xl">
-        <span id="toast-message">Copiado</span>
+    <section class="band band-dark play" id="silenos-play" aria-labelledby="play-title" data-scroll-scene>
+      <div class="wrap">
+        <div class="section-intro" data-reveal>
+          <div>
+            <p class="section-label">Silenos Play</p>
+            <h2 id="play-title" tabindex="-1">Historias en pantalla.</h2>
+          </div>
+          <div class="section-summary">
+            <p>Series, películas y música creadas en el universo Silenos.</p>
+            <a class="text-link" href="https://www.silenos.es/play/">Entrar en Play</a>
+          </div>
+        </div>
+
+        <div class="play-carousel" data-carousel data-reveal data-scroll-depth>
+          <div class="slide-stack" data-slide-stack>
+            <article class="play-slide" id="play-ledt" data-slide>
+              <div class="slide-art"><img src="./portada-medios/play-ledt-oku.jpg" width="1280" height="720" alt="Portada de El legado de Oku, con dos personajes mirando al cielo" loading="lazy" decoding="async"></div>
+              <div class="slide-copy">
+                <p class="slide-type">Serie</p>
+                <h3>LEDT</h3>
+                <p>El legado de Oku.</p>
+                <a class="button button-light" href="https://www.silenos.es/play/">Explorar series en Play</a>
+              </div>
+            </article>
+            <article class="play-slide" id="play-arandela" data-slide>
+              <div class="slide-art"><img src="./portada-medios/play-arandela-portada.webp" width="1280" height="720" alt="Arandela sostiene un crédito luminoso junto a la Bananonave" loading="lazy" decoding="async"></div>
+              <div class="slide-copy">
+                <p class="slide-type">Serie</p>
+                <h3>Arandela Colocada</h3>
+                <p>Capítulo 1 · 0 créditos.</p>
+                <a class="button button-light" href="https://www.silenos.es/arandelacolocada/">Descubrir Arandela</a>
+              </div>
+            </article>
+            <article class="play-slide" id="play-imhotep" data-slide>
+              <div class="slide-art"><img src="./portada-medios/play-imhotep-portada.webp" width="1280" height="720" alt="Imhotep sostiene un bloque de piedra frente a la construcción de una pirámide" loading="lazy" decoding="async"></div>
+              <div class="slide-copy">
+                <p class="slide-type">Serie</p>
+                <h3>El legado de Imhotep</h3>
+                <p>Piedra eterna.</p>
+                <a class="button button-light" href="https://www.silenos.es/play/">Explorar series en Play</a>
+              </div>
+            </article>
+          </div>
+          <div class="slide-controls" role="group" aria-label="Seleccionar historia" data-slide-controls hidden>
+            <button type="button" aria-controls="play-ledt" aria-pressed="true">LEDT</button>
+            <button type="button" aria-controls="play-arandela" aria-pressed="false">Arandela Colocada</button>
+            <button type="button" aria-controls="play-imhotep" aria-pressed="false">El legado de Imhotep</button>
+          </div>
+        </div>
+
+        <div class="character-showcase">
+          <div class="character-heading" data-reveal>
+            <h3>El universo de Arandela</h3>
+            <a class="text-link" href="https://www.silenos.es/arandelacolocada/">Explorar Arandela Colocada</a>
+          </div>
+          <ul class="character-grid" aria-label="Personajes y nave de Arandela Colocada" data-reveal>
+            <li class="character">
+              <div class="character-media">
+                <video muted loop playsinline preload="none" poster="./portada-medios/gif-arandelacolocada.webp" aria-hidden="true" data-video="arandelacolocada"></video>
+                <button class="motion-button" type="button" aria-label="Reproducir la animación de Arandela" hidden></button>
+              </div>
+              <p>Arandela <small>Alcaldesa de Maddna City</small></p>
+            </li>
+            <li class="character">
+              <div class="character-media">
+                <video muted loop playsinline preload="none" poster="./portada-medios/gif-chupitopo.webp" aria-hidden="true" data-video="chupitopo"></video>
+                <button class="motion-button" type="button" aria-label="Reproducir la animación de Chupitopo" hidden></button>
+              </div>
+              <p>Chupitopo <small>Criatura cósmica</small></p>
+            </li>
+            <li class="character">
+              <div class="character-media">
+                <video muted loop playsinline preload="none" poster="./portada-medios/gif-lazarillo.webp" aria-hidden="true" data-video="lazarillo"></video>
+                <button class="motion-button" type="button" aria-label="Reproducir la animación de Lazarillo" hidden></button>
+              </div>
+              <p>Lazarillo <small>IA de la tripulación</small></p>
+            </li>
+            <li class="character">
+              <div class="character-media">
+                <video muted loop playsinline preload="none" poster="./portada-medios/gif-mao.webp" aria-hidden="true" data-video="mao"></video>
+                <button class="motion-button" type="button" aria-label="Reproducir la animación de Mao" hidden></button>
+              </div>
+              <p>Mao <small>Ciberperro</small></p>
+            </li>
+            <li class="character">
+              <div class="character-media">
+                <video muted loop playsinline preload="none" poster="./portada-medios/gif-bananonave.webp" aria-hidden="true" data-video="bananonave"></video>
+                <button class="motion-button" type="button" aria-label="Reproducir la animación de Bananonave BlacJ" hidden></button>
+              </div>
+              <p>Bananonave BlacJ <small>Sede de gobierno orbital</small></p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="band library" id="biblioteca" aria-labelledby="library-title" data-scroll-scene>
+      <div class="wrap">
+        <div class="section-intro" data-reveal>
+          <div>
+            <p class="section-label">Silenos Biblioteca</p>
+            <h2 id="library-title">Mundos en papel.</h2>
+          </div>
+          <div class="section-summary">
+            <p>Ensayos, ficciones y librojuegos del sello La Tejedora de Mundos.</p>
+            <a class="text-link" href="https://www.silenos.es/biblioteca/">Explorar el catálogo</a>
+          </div>
+        </div>
+        <div class="shelf" data-shelf>
+          <ul class="book-track" id="book-track" tabindex="0" aria-label="Selección de portadas" data-reveal>
+            <li><a href="https://www.silenos.es/biblioteca/?collection=Arandela+Colocada"><img src="./portada-medios/libro-arandela.webp" alt="" loading="lazy" decoding="async"><span>Arandela Colocada</span><small>La Alcaldesa Callejera</small></a></li>
+            <li><a href="https://www.silenos.es/biblioteca/"><img src="./portada-medios/libro-soberania.webp" alt="" loading="lazy" decoding="async"><span>Soberanía Kushita</span><small>El Nilo medio</small></a></li>
+            <li><a href="https://www.silenos.es/biblioteca/"><img src="./portada-medios/libro-caos.webp" alt="" loading="lazy" decoding="async"><span>La diosa Caos</span><small>Política de la disolución</small></a></li>
+            <li><a href="https://www.silenos.es/biblioteca/"><img src="./portada-medios/libro-fauno.webp" alt="" loading="lazy" decoding="async"><span>Fauno</span><small>El ritual del silencio</small></a></li>
+            <li><a href="https://www.silenos.es/biblioteca/"><img src="./portada-medios/libro-babalon.webp" alt="" loading="lazy" decoding="async"><span>El dintel de Babalon</span></a></li>
+            <li><a href="https://www.silenos.es/biblioteca/"><img src="./portada-medios/libro-freyja.webp" alt="" loading="lazy" decoding="async"><span>Freyja</span></a></li>
+            <li><a href="https://www.silenos.es/biblioteca/"><img src="./portada-medios/libro-nota.webp" alt="" loading="lazy" decoding="async"><span>El imperio de la nota</span></a></li>
+            <li><a href="https://www.silenos.es/biblioteca/"><img src="./portada-medios/libro-barbelith.webp" alt="" loading="lazy" decoding="async"><span>Barbelith</span></a></li>
+            <li><a href="https://www.silenos.es/biblioteca/"><img src="./portada-medios/libro-conciencia.webp" alt="" loading="lazy" decoding="async"><span>Instrucciones para desanclar la conciencia</span></a></li>
+          </ul>
+          <div class="shelf-controls" role="group" aria-label="Desplazar portadas" data-shelf-controls hidden>
+            <button type="button" aria-controls="book-track" data-shelf-back>Anteriores</button>
+            <button type="button" aria-controls="book-track" data-shelf-next>Siguientes</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band tools" id="herramientas" aria-labelledby="tools-title" data-scroll-scene>
+      <div class="wrap">
+        <div class="section-intro" data-reveal>
+          <div>
+            <p class="section-label">Silenos Herramientas</p>
+            <h2 id="tools-title">Utilidades para el día a día.</h2>
+          </div>
+          <div class="section-summary">
+            <p>Convierte archivos, trabaja con imágenes, prepara estilos web y explora el resto de utilidades.</p>
+            <a class="text-link" href="https://www.silenos.es/herramientas/">Ver todas las herramientas</a>
+          </div>
+        </div>
+        <div class="tool-grid" data-reveal>
+          <a class="tool-card" href="https://www.silenos.es/herramientas/imagen/conversor/">
+            <div class="tool-visual visual-convert" aria-hidden="true">
+              <div class="file-tile"><img src="./portada-medios/play-ledt.webp" alt="" loading="lazy" decoding="async"><span>PNG</span></div>
+              <i></i>
+              <div class="file-tile"><img src="./portada-medios/play-ledt.webp" alt="" loading="lazy" decoding="async"><span>WebP</span></div>
+            </div>
+            <h3>Conversor de imágenes</h3>
+            <p>Cambia el formato de una imagen.</p>
+          </a>
+          <a class="tool-card" href="https://www.silenos.es/herramientas/color/">
+            <div class="tool-visual visual-color" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+            <h3>Color y paletas</h3>
+            <p>Elige colores y comprueba su contraste.</p>
+          </a>
+          <a class="tool-card" href="https://www.silenos.es/herramientas/css/grid/">
+            <div class="tool-visual visual-grid" aria-hidden="true"><div><span></span><span></span><span></span><span></span><span></span></div></div>
+            <h3>Constructor de CSS Grid</h3>
+            <p>Diseña cuadrículas listas para tu web.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-dark create" id="crea" aria-labelledby="create-title" data-scroll-scene>
+      <div class="wrap">
+        <div class="section-intro" data-reveal>
+          <div>
+            <p class="section-label">Silenos Crea</p>
+            <h2 id="create-title">De la idea a la obra.</h2>
+          </div>
+          <div class="section-summary">
+            <p>Un espacio para crear escenas, editar vídeo, reunirte y construir juegos.</p>
+            <a class="text-link" href="https://www.silenos.es/crea/">Entrar en Crea</a>
+          </div>
+        </div>
+
+        <figure class="studio" data-reveal>
+          <a href="https://www.silenos.es/crea/">
+            <img src="./portada-medios/crea.webp" width="1300" height="423" alt="Silenos Crea muestra un guion, los elementos de la escena y una vista previa de Arandela en la playa" loading="lazy" decoding="async">
+          </a>
+          <figcaption>Arandela Colocada en la playa · Del guion a la vista previa en Crea</figcaption>
+        </figure>
+
+        <div class="app-grid" data-reveal>
+          <a class="app-card" href="https://www.silenos.es/editor/">
+            <div class="app-visual app-editor"><img src="./portada-medios/editor.webp" width="1120" height="537" alt="Arandela en la vista previa y la línea de tiempo de Silenos Editor" loading="lazy" decoding="async"></div>
+            <h3>Editor de vídeo</h3>
+            <p>Edita y monta tus vídeos.</p>
+          </a>
+          <a class="app-card" href="https://www.silenos.es/llamada">
+            <div class="app-visual app-call"><img src="./portada-medios/llamada.webp" alt="" loading="lazy" decoding="async"></div>
+            <h3>Llamada</h3>
+            <p>Crea una sala o únete a una videollamada.</p>
+          </a>
+          <a class="app-card" href="https://www.silenos.es/maker/">
+            <div class="app-visual app-maker"><img src="./portada-medios/maker.webp" alt="" loading="lazy" decoding="async"></div>
+            <h3>Maker</h3>
+            <p>Diseña mapas y crea tus propios juegos.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-layout" id="proyecto">
+        <div>
+          <a class="brand" href="#inicio" aria-label="Silenos, volver al inicio">SILEN<span>OS</span></a>
+          <p>La belleza de la síntesis en su estado puro.</p>
+          <a href="mailto:silensystem@gmail.com">silensystem@gmail.com</a>
+        </div>
+        <div id="autores">
+          <h2>Autores de la casa</h2>
+          <p><strong>Manuel Rodsua</strong> · Desarrollo, escritura y diseño.<br><strong>Cristina Lobo</strong> · Diseño, escritura y dirección creativa.</p>
+        </div>
+        <details class="footer-links">
+          <summary>Más proyectos y aplicaciones</summary>
+          <ul>
+            <li><a href="https://www.silenos.es/arandelacolocada/">Arandela Colocada</a></li>
+            <li><a href="https://www.silenos.es/cartasilen/">Cartas SILEN</a></li>
+            <li><a href="https://www.silenos.es/3">/3</a></li>
+            <li><a href="https://www.silenos.es/4">/4</a></li>
+            <li><a href="https://www.silenos.es/merkados">Merkados</a></li>
+            <li><a href="https://www.silenos.es/voz">Voz</a></li>
+            <li><a href="https://www.silenos.es/escaleta">Escaleta</a></li>
+            <li><a href="https://www.silenos.es/ensayo">Ensayo</a></li>
+            <li><a href="https://www.silenos.es/libro">Novela</a></li>
+            <li><a href="https://www.silenos.es/librojuego">Librojuego</a></li>
+            <li><a href="https://www.silenos.es/nexus">Nexus</a></li>
+            <li><a href="https://www.silenos.es/visuales">Visuales</a></li>
+            <li><a href="https://www.silenos.es/ilustrador">Ilustrador</a></li>
+          </ul>
+        </details>
+      </div>
+      <p class="footer-legal">© 2026 SILENOS. Todos los derechos reservados.</p>
     </div>
-
-    <script>
-        const themeToggleBtn = document.getElementById('theme-toggle');
-        const themeTextLight = document.getElementById('theme-text-light');
-        const themeTextDark = document.getElementById('theme-text-dark');
-
-        function updateThemeUI() {
-            if (document.documentElement.classList.contains('dark')) {
-                themeTextLight.classList.remove('hidden');
-                themeTextDark.classList.add('hidden');
-            } else {
-                themeTextLight.classList.add('hidden');
-                themeTextDark.classList.remove('hidden');
-            }
-        }
-
-        if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            document.documentElement.classList.add('dark');
-        } else {
-            document.documentElement.classList.remove('dark');
-        }
-        updateThemeUI();
-
-        themeToggleBtn.addEventListener('click', function() {
-            if (document.documentElement.classList.contains('dark')) {
-                document.documentElement.classList.remove('dark');
-                localStorage.setItem('color-theme', 'light');
-            } else {
-                document.documentElement.classList.add('dark');
-                localStorage.setItem('color-theme', 'dark');
-            }
-            updateThemeUI();
-        });
-
-        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-        const mobileMenu = document.getElementById('mobile-menu');
-        const mobileLinks = document.querySelectorAll('.mobile-link');
-
-        function toggleMenu() {
-            mobileMenu.classList.toggle('translate-x-full');
-            if (mobileMenu.classList.contains('translate-x-full')) {
-                mobileMenuBtn.innerText = "Menú";
-            } else {
-                mobileMenuBtn.innerText = "Cerrar";
-            }
-        }
-
-        mobileMenuBtn.addEventListener('click', toggleMenu);
-        mobileLinks.forEach(link => {
-            link.addEventListener('click', () => {
-                mobileMenu.classList.add('translate-x-full');
-                mobileMenuBtn.innerText = "Menú";
-            });
-        });
-
-        window.copyToClipboard = function(text, name) {
-            const tempEl = document.createElement('textarea');
-            tempEl.value = text;
-            document.body.appendChild(tempEl);
-            tempEl.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempEl);
-
-            showToast(`Link a ${name} copiado`);
-        };
-
-        window.showToast = function(message) {
-            const toast = document.getElementById('toast');
-            const toastMsg = document.getElementById('toast-message');
-            toastMsg.innerText = message;
-            
-            toast.classList.remove('translate-y-12', 'opacity-0', 'pointer-events-none');
-            toast.classList.add('translate-y-0', 'opacity-100');
-
-            setTimeout(() => {
-                toast.classList.add('translate-y-12', 'opacity-0', 'pointer-events-none');
-                toast.classList.remove('translate-y-0', 'opacity-100');
-            }, 2500);
-        };
-    </script>
-<dialog class="play-lightbox" aria-label="Imagen ampliada de Play"><button type="button" aria-label="Cerrar imagen ampliada"><img alt=""></button></dialog>
-<script>
-(()=>{const carousel=document.querySelector('.play-carousel');if(!carousel)return;const slides=[...carousel.querySelectorAll('[data-play-slide]')],dots=[...carousel.querySelectorAll('[data-play-dot]')],status=carousel.querySelector('[data-play-status]');let current=1;function show(index){current=(index+slides.length)%slides.length;slides.forEach((slide,i)=>{slide.style.order=String((i-current+slides.length+1)%slides.length);slide.setAttribute('aria-current',String(i===current))});dots.forEach((dot,i)=>dot.setAttribute('aria-current',String(i===current)));status.textContent=`Imagen ${current+1} de ${slides.length}: ${slides[current].querySelector('img').alt}`;}const lightbox=document.querySelector('.play-lightbox'),largeImage=lightbox.querySelector('img');lightbox.querySelector('button').addEventListener('click',()=>lightbox.close());lightbox.addEventListener('click',event=>{if(event.target===lightbox)lightbox.close()});slides.forEach((slide,i)=>slide.addEventListener('click',()=>{if(i!==current){show(i);return}const image=slide.querySelector('img');largeImage.src=image.src;largeImage.alt=image.alt;lightbox.showModal()}));dots.forEach((dot,i)=>dot.addEventListener('click',()=>show(i)));show(current)})();
-</script>
+  </footer>
 </body>
 </html>
