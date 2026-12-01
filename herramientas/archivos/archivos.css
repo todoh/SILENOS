@@ -1,0 +1,14 @@
+@import url("../formatos/formatos.css");
+html[data-category=archivos][data-tool] main { padding-top:clamp(1.25rem,4vw,3rem); }
+html[data-category=archivos][data-tool] h1 { font-size:clamp(2rem,5.6vw,3.8rem); overflow-wrap:anywhere; }
+html[data-category=archivos][data-tool] .intro { margin-bottom:clamp(1rem,3vw,2rem); }
+.arc-file-list { max-height:12rem; overflow:auto; padding-left:1.5rem; overflow-wrap:anywhere; }
+.arc-file-list button { min-height:32px; margin:.25rem; }
+.arc-result pre { overflow:auto; max-height:27rem; background:var(--hover); border-radius:.55rem; padding:.7rem; white-space:pre; }
+.arc-result input[type=checkbox] { width:1.2rem; }
+.arc-result .dt-table td { word-break:break-word; }
+@media(max-width:38rem) {
+ html[data-category=archivos] .bar-inner { flex-wrap:wrap; }
+ html[data-category=archivos] .menu:not([open]) .menu-list { display:none; }
+ html[data-category=archivos] .category-heading > a { min-width:0; overflow-wrap:anywhere; }
+}
