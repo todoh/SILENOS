@@ -176,6 +176,306 @@ reducedMotion.addEventListener("change", stopExploring);
 
 const opening = document.querySelector("[data-opening]");
 const openingStage = opening.querySelector(".hero-stage");
+
+function enableCircleRipple() {
+  const picture = openingStage.querySelector(".hero-circle");
+  const image = picture.querySelector("img");
+  const mesh = openingStage.querySelector(".hero-mesh");
+  const meshContext = mesh.getContext("2d");
+  const hero = opening.closest(".hero");
+  const field = openingStage.querySelector("#hero-ripple feImage");
+  const displacement = openingStage.querySelector("#hero-ripple feDisplacementMap");
+  const map = document.createElement("canvas");
+  const size = map.width = map.height = 96;
+  const context = map.getContext("2d");
+  if (!context) return;
+
+  // Encode a radial pull and a surrounding curl in the red and green channels.
+  const pixels = context.createImageData(size, size);
+  for (let row = 0; row < size; row++) {
+    for (let column = 0; column < size; column++) {
+      const x = (column + .5) / size * 2 - 1;
+      const y = (row + .5) / size * 2 - 1;
+      const radius = Math.hypot(x, y);
+      const envelope = Math.max(0, 1 - radius * radius) ** 2;
+      const pull = .9 * Math.cos(radius * Math.PI * 2);
+      const curl = .65 * Math.sin(radius * Math.PI);
+      const pixel = (row * size + column) * 4;
+      pixels.data[pixel] = 128 + 255 * envelope * (x * pull - y * curl);
+      pixels.data[pixel + 1] = 128 + 255 * envelope * (y * pull + x * curl);
+      pixels.data[pixel + 3] = 255;
+    }
+  }
+  context.putImageData(pixels, 0, 0);
+  field.setAttribute("href", map.toDataURL());
+
+  let frame = 0;
+  let lastTime = 0;
+  let pointer = null;
+  let center = null;
+  let intensity = 0;
+  let pulse = null;
+  let releasedAt = 0;
+  let meshInView = true;
+  let lastMeshTime = -Infinity;
+  const stars = [];
+  const shockwaves = [];
+  const starColors = ["#fcf9ff", "#fcf9ff", "#fcf9ff", "#a4caff", "#aee6c7", "#ffe4a0", "#ff9d91"];
+
+  function drawMesh(bounds, center, strength, time) {
+    if (!meshContext) return;
+    const area = mesh.getBoundingClientRect();
+    const density = Math.min(window.devicePixelRatio || 1, 2);
+    const pixelWidth = Math.round(area.width * density);
+    const pixelHeight = Math.round(area.height * density);
+    if (mesh.width !== pixelWidth) mesh.width = pixelWidth;
+    if (mesh.height !== pixelHeight) mesh.height = pixelHeight;
+    meshContext.setTransform(density, 0, 0, density, 0, 0);
+    meshContext.clearRect(0, 0, area.width, area.height);
+
+    const starCount = Math.min(2900, Math.round(area.width * area.height / 610));
+    while (stars.length < starCount) {
+      const luminosity = Math.random() ** 3;
+      stars.push({
+        x: Math.random(),
+        y: Math.random(),
+        radius: .38 + luminosity * 1.03,
+        opacity: .20 + luminosity * .67,
+        color: starColors[Math.floor(Math.random() * starColors.length)],
+        phase: Math.random() * Math.PI * 2,
+        speed: .65 + Math.random() * 1.2,
+      });
+    }
+
+    const drift = reducedMotion.matches ? 0 : 1;
+    const phase = time * .00068;
+    const reach = Math.min(230, Math.max(108, bounds.width * .37));
+    const activeStars = [];
+    for (let index = shockwaves.length - 1; index >= 0; index--) {
+      const { start, duration } = shockwaves[index];
+      if (time >= start + duration) shockwaves.splice(index, 1);
+    }
+    const fronts = shockwaves.map(wave => {
+      const progress = Math.max(0, (time - wave.start) / wave.duration);
+      return {
+        x: wave.x,
+        y: wave.y,
+        radius: progress * wave.distance,
+        strength: Math.min(1, progress * 12) * (1 - progress) ** 1.15,
+      };
+    });
+    for (let index = 0; index < starCount; index++) {
+      const star = stars[index];
+      const x = star.x * (area.width + 24) - 12;
+      const y = star.y * (area.height + 24) - 12;
+      const dx = center ? (area.left + x - center.x) / reach : 0;
+      const dy = center ? (area.top + y - center.y) / reach : 0;
+      const radius = Math.hypot(dx, dy);
+      const influence = center ? Math.max(0, 1 - radius * radius) ** 2 * strength : 0;
+      const pull = Math.cos(radius * Math.PI * 2) * influence * 85;
+      const curl = Math.sin(radius * Math.PI) * influence * 90;
+      const brightness = Math.abs(influence);
+      let starX = x + drift * Math.sin(y * .013 + x * .004 - phase) * 8 + dx * pull - dy * curl;
+      let starY = y + drift * Math.sin(x * .012 - y * .004 + phase * .85) * 8 + dy * pull + dx * curl;
+      let flash = 0;
+      for (const front of fronts) {
+        const fromX = x - front.x;
+        const fromY = y - front.y;
+        const distance = Math.hypot(fromX, fromY);
+        const offset = (distance - front.radius) / 110;
+        if (Math.abs(offset) >= 1) continue;
+        const envelope = (1 - offset * offset) ** 2 * front.strength;
+        const ripple = Math.sin(offset * Math.PI * 2);
+        const push = ripple * envelope * 9 / Math.max(distance, 12);
+        starX += fromX * push;
+        starY += fromY * push;
+        flash += Math.max(0, ripple) * envelope * .16;
+      }
+      const twinkle = 1 - drift * (.18 + .17 * Math.sin(phase * star.speed + star.phase));
+
+      meshContext.fillStyle = star.color;
+      if (star.radius > 1.2) {
+        meshContext.globalAlpha = star.opacity * twinkle * .095;
+        meshContext.beginPath();
+        meshContext.arc(starX, starY, star.radius * 2.45, 0, Math.PI * 2);
+        meshContext.fill();
+      }
+      meshContext.globalAlpha = Math.min(1, star.opacity * twinkle + brightness * .44 + flash);
+      meshContext.beginPath();
+      meshContext.arc(starX, starY, star.radius + brightness * .36, 0, Math.PI * 2);
+      meshContext.fill();
+      if (brightness > .07 && star.opacity > .25) activeStars.push({ x: starX, y: starY, brightness });
+    }
+
+    meshContext.strokeStyle = "#a9caff";
+    meshContext.lineWidth = .75;
+    for (let index = 0; index < activeStars.length; index++) {
+      const star = activeStars[index];
+      let neighbor;
+      let distance = 55;
+      for (let next = index + 1; next < activeStars.length; next++) {
+        const candidate = activeStars[next];
+        const gap = Math.hypot(star.x - candidate.x, star.y - candidate.y);
+        if (gap < distance) {
+          distance = gap;
+          neighbor = candidate;
+        }
+      }
+      if (!neighbor) continue;
+      meshContext.globalAlpha = Math.min(star.brightness, neighbor.brightness) * (1 - distance / 65) * .72;
+      meshContext.beginPath();
+      meshContext.moveTo(star.x, star.y);
+      meshContext.lineTo(neighbor.x, neighbor.y);
+      meshContext.stroke();
+    }
+  }
+
+  function draw(time) {
+    frame = 0;
+    const easing = 1 - Math.exp(-Math.min(Math.max(1, time - lastTime), 50) / 85);
+    lastTime = time;
+    const bounds = image.getBoundingClientRect();
+    const width = image.offsetWidth;
+    if (!width || !bounds.width) {
+      picture.classList.remove("is-rippling");
+      center = null;
+      intensity = 0;
+      return;
+    }
+
+    const visible = !opening.classList.contains("is-film");
+    let position = pointer;
+    let target = position ? 1 : 0;
+    if (pulse && visible) {
+      const progress = (time - pulse.start) / pulse.duration;
+      if (progress >= 1) {
+        pulse = null;
+      } else if (progress >= 0) {
+        position = pulse.position ?? {
+          x: bounds.left + bounds.width * (-.22 + 1.4 * progress),
+          y: bounds.top + bounds.height * (.55 - .32 * Math.sin(progress * Math.PI)),
+        };
+        target = Math.sin(progress * Math.PI) ** .8;
+      }
+    }
+    if (!visible || reducedMotion.matches) target = 0;
+
+    let distance = 0;
+    if (position && target) {
+      center ??= { ...position };
+      center.x += (position.x - center.x) * easing;
+      center.y += (position.y - center.y) * easing;
+      distance = Math.hypot(position.x - center.x, position.y - center.y);
+    }
+    intensity += (target - intensity) * easing;
+    if (intensity < .01 && !target) {
+      center = null;
+      intensity = 0;
+    }
+
+    const rebound = releasedAt && !target ? Math.cos((time - releasedAt) / 75) : 1;
+    if (time - lastMeshTime >= 28 || !visible) {
+      drawMesh(bounds, center, intensity * rebound, time);
+      lastMeshTime = time;
+    }
+    const diameter = width * .74;
+    const radius = diameter / 2;
+    const x = center && (center.x - bounds.left) * width / bounds.width;
+    const y = center && (center.y - bounds.top) * width / bounds.width;
+    const affectsCircle = Boolean(center && x > -radius && x < width + radius && y > -radius && y < width + radius);
+    if (affectsCircle) {
+      field.setAttribute("x", x - radius);
+      field.setAttribute("y", y - radius);
+      field.setAttribute("width", diameter);
+      field.setAttribute("height", diameter);
+      displacement.setAttribute("scale", width * .31 * intensity);
+    }
+    picture.classList.toggle("is-rippling", affectsCircle);
+    const drifting = visible && meshInView && meshContext && !reducedMotion.matches;
+    if (drifting || (pulse && visible) || distance > .25 || Math.abs(target - intensity) > .005) {
+      frame = requestAnimationFrame(draw);
+    }
+  }
+
+  function release() {
+    if (pointer || pulse) releasedAt = performance.now();
+    pointer = null;
+    pulse = null;
+    if (intensity) scheduleRipple();
+  }
+
+  function scheduleRipple() {
+    if (!frame) {
+      lastTime = performance.now();
+      frame = requestAnimationFrame(draw);
+    }
+  }
+
+  hero.addEventListener("pointermove", event => {
+    if (event.pointerType === "touch" || reducedMotion.matches) return;
+    const { top, bottom } = mesh.getBoundingClientRect();
+    if (event.clientY < top || event.clientY >= bottom) {
+      release();
+      return;
+    }
+    pulse = null;
+    releasedAt = 0;
+    pointer = { x: event.clientX, y: event.clientY };
+    scheduleRipple();
+  }, { passive: true });
+  picture.addEventListener("pointerup", event => {
+    if (event.pointerType !== "touch" || reducedMotion.matches) return;
+    releasedAt = 0;
+    pulse = { start: performance.now(), duration: 920, position: { x: event.clientX, y: event.clientY } };
+    scheduleRipple();
+  });
+  hero.addEventListener("click", event => {
+    if (event.button !== 0 || !event.detail || event.pointerType === "touch" || reducedMotion.matches
+        || opening.classList.contains("is-film") || event.target.closest("a, button")) return;
+    const area = mesh.getBoundingClientRect();
+    const x = event.clientX - area.left;
+    const y = event.clientY - area.top;
+    if (x < 0 || x >= area.width || y < 0 || y >= area.height) return;
+
+    const distance = Math.hypot(Math.max(x, area.width - x), Math.max(y, area.height - y)) + 110;
+    if (shockwaves.length >= 5) shockwaves.shift();
+    shockwaves.push({ x, y, start: performance.now(), distance, duration: Math.min(3600, distance * 2.4) });
+    scheduleRipple();
+  });
+  hero.addEventListener("pointerleave", event => {
+    if (event.pointerType !== "touch") release();
+  });
+  openingStage.addEventListener("pointercancel", release);
+  window.addEventListener("scroll", release, { passive: true });
+  window.addEventListener("blur", release);
+  reducedMotion.addEventListener("change", () => {
+    shockwaves.length = 0;
+    release();
+    cancelAnimationFrame(frame);
+    frame = 0;
+    center = null;
+    intensity = 0;
+    lastMeshTime = -Infinity;
+    picture.classList.remove("is-rippling");
+    scheduleRipple();
+  });
+  if ("ResizeObserver" in window) new ResizeObserver(() => {
+    lastMeshTime = -Infinity;
+    scheduleRipple();
+  }).observe(mesh);
+  if ("IntersectionObserver" in window) new IntersectionObserver(([entry]) => {
+    meshInView = entry.isIntersecting;
+    if (meshInView) scheduleRipple();
+  }).observe(mesh);
+  window.addEventListener("scroll", scheduleRipple, { passive: true });
+  if (!reducedMotion.matches && (!location.hash || location.hash === "#inicio")) {
+    pulse = { start: performance.now() + 400, duration: 1550 };
+  }
+  scheduleRipple();
+}
+
+enableCircleRipple();
+
 const scrollTargets = [...document.querySelectorAll("[data-scroll-scene], [data-scroll-depth], [data-reveal]")].map(node => ({
   node,
   depth: node.matches("[data-scroll-scene], [data-scroll-depth]"),
