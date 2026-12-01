@@ -1,0 +1,9 @@
+@import url("../formatos/formatos.css");
+html[data-category=geometria][data-tool] main { padding-top:clamp(1.25rem,4vw,3rem); }
+html[data-category=geometria][data-tool] h1 { font-size:clamp(2rem,5.6vw,3.8rem); overflow-wrap:anywhere; }
+.geo-stage { width:100%; height:auto; border:1px solid var(--line); border-radius:.65rem; background:var(--hover); }
+.geo-stage[data-pick] { touch-action:none; cursor:crosshair; }
+.geo-main { font-size:clamp(1.2rem,3vw,1.9rem); font-weight:700; overflow-wrap:anywhere; }
+.geo-note { font-size:.87rem; }
+.geo-stage text { font:14px system-ui; fill:#232b3a; }
+@media(max-width:38rem) { html[data-category=geometria] .bar-inner { flex-wrap:wrap; } html[data-category=geometria] .menu:not([open]) .menu-list { display:none; } }
