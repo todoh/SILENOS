@@ -1,0 +1,44 @@
+html[data-category=formatos][data-tool] main { padding-top:clamp(1.3rem,4vw,3rem); }
+html[data-category=formatos][data-tool] h1 { font-size:clamp(2rem,5.6vw,3.8rem); overflow-wrap:anywhere; }
+html[data-category=formatos][data-tool] .intro { margin-bottom:clamp(1rem,3vw,2rem); }
+#editor-datos { display:grid; grid-template-columns:minmax(19rem, 2fr) minmax(0, 3fr); align-items:start; gap:1rem; }
+.dt-panel { min-width:0; padding:clamp(.85rem,2vw,1.4rem); border:1px solid var(--line); border-radius:1rem; background:var(--surface); }
+.dt-panel h2 { margin:0 0 .5rem; font-size:1.12rem; }
+.dt-panel p { margin:.35rem 0 .75rem; }
+.dt-actions { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; margin:.65rem 0; }
+.dt-fields { display:grid; gap:.65rem; }
+.dt-fields label { display:grid; gap:.25rem; font-size:.9rem; font-weight:600; min-width:0; }
+.dt-fields label:has(input[type=checkbox]) { display:flex; align-items:center; min-height:40px; }
+.dt-panel :is(input,select,textarea,button) { font:inherit; color:var(--text); background:var(--surface); border:1px solid var(--line); border-radius:.55rem; padding:.45rem .65rem; min-height:44px; max-width:100%; min-width:0; }
+.dt-panel input[type=checkbox] { width:1rem; min-height:auto; accent-color:#b3232d; }
+.dt-panel textarea { width:100%; resize:vertical; font-family:ui-monospace,monospace; font-size:.875rem; }
+.dt-panel button:hover { background:var(--hover); }
+.dt-panel button.dt-primary { background:#b3232d; color:white; border-color:#b3232d; }
+.dt-panel button.dt-primary:hover { background:#8f1922; }
+.dt-panel button:disabled { opacity:.55; cursor:default; }
+.dt-panel progress { width:100%; accent-color:#b3232d; }
+.dt-panel output { color:var(--muted); font-size:.87rem; overflow-wrap:anywhere; }
+.dt-status { overflow-wrap:anywhere; }
+.dt-status[data-error] { color:#b3232d; }
+:root[data-theme=oscuro] .dt-status[data-error] { color:#ff9da6; }
+.dt-table { max-height:29rem; overflow:auto; border:1px solid var(--line); border-radius:.6rem; margin:.5rem 0; }
+.dt-table table { border-collapse:separate; border-spacing:0; min-width:100%; font-size:.9rem; }
+.dt-table :is(th,td) { min-width:5rem; max-width:16rem; text-align:left; padding:.4rem .55rem; border-bottom:1px solid var(--line); vertical-align:top; overflow-wrap:anywhere; white-space:pre-wrap; }
+.dt-table thead th { position:sticky; top:0; z-index:1; background:var(--hover); }
+.dt-table input { width:100%; min-width:6rem; }
+.dt-table td[data-changed] { background:#b3232d11; }
+.dt-guide { margin-top:2rem; max-width:52rem; }
+.dt-guide h2 { font-size:1.1rem; }
+.dt-info { overflow-wrap:anywhere; }
+.dt-info ul { padding-left:1.3rem; }
+.dt-empty { padding:1rem; border:1px dashed var(--line); border-radius:.6rem; }
+.dt-jump { display:none; }
+@media(max-width:49rem) { #editor-datos { grid-template-columns:minmax(0,1fr); } .dt-jump { display:inline-flex; align-items:center; min-height:44px; } }
+@media(max-width:38rem) {
+  html[data-category=formatos] .bar-inner { flex-wrap:wrap; }
+  html[data-category=formatos] .menu:not([open]) .menu-list { display:none; }
+  html[data-category=formatos] .category-heading > a { min-width:0; overflow-wrap:anywhere; }
+}
+.dt-table textarea { min-width:7rem; min-height:42px; width:100%; resize:vertical; }
+.dt-table th textarea { font-weight:700; }
+.dt-panel details > textarea { margin-top:.7rem; }
