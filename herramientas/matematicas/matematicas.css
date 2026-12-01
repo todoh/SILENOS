@@ -1,0 +1,15 @@
+@import url("../formatos/formatos.css");
+html[data-category=matematicas][data-tool] main { padding-top:clamp(1.3rem,4vw,3rem); }
+html[data-category=matematicas][data-tool] h1 { font-size:clamp(2rem,5.6vw,3.8rem); overflow-wrap:anywhere; }
+html[data-category=matematicas][data-tool] .intro { margin-bottom:clamp(1rem,3vw,2rem); }
+.math-chart { width:100%; height:auto; min-height:14rem; background:var(--surface); border:1px solid var(--line); border-radius:.6rem; color:var(--text); touch-action:none; }
+.math-chart text { fill:currentColor; font:12px system-ui; }
+.math-chart .axis { stroke:currentColor; opacity:.38; }
+.math-chart .grid { stroke:currentColor; opacity:.13; }
+.math-formula { font-size:clamp(1.15rem,3vw,1.8rem); font-weight:650; overflow-wrap:anywhere; }
+.math-result pre { white-space:pre-wrap; overflow-wrap:anywhere; }
+@media(max-width:38rem) {
+ html[data-category=matematicas] .bar-inner { flex-wrap:wrap; }
+ html[data-category=matematicas] .menu:not([open]) .menu-list { display:none; }
+ html[data-category=matematicas] .category-heading > a { min-width:0; overflow-wrap:anywhere; }
+}
