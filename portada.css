@@ -160,7 +160,7 @@ em { font-style: normal; }
 .book-track { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 5 * 1.3rem) / 6); gap: 1.3rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; padding: .4rem .25rem 1rem; }
 .book-track li { min-width: 0; scroll-snap-align: start; }
 .book-track a { display: block; text-decoration: none; }
-.book-track img { width: 100%; aspect-ratio: 2 / 3; object-fit: contain; background: #191919; box-shadow: 0 5px 10px #19100d1a; transition: transform .3s; }
+.book-track img { width: 100%; aspect-ratio: 2 / 3; object-fit: contain; transition: transform .3s; }
 .book-track a:hover img { transform: translateY(-4px); }
 .book-track span { display: block; margin-top: .7rem; font-size: .95rem; font-weight: 650; line-height: 1.25; }
 .book-track small { display: block; margin-top: .2rem; color: var(--muted); font-size: .83rem; line-height: 1.3; }
