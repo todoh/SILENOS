@@ -96,19 +96,20 @@ const shelfControls = shelf.querySelector("[data-shelf-controls]");
 const previousBooks = shelfControls.querySelector("[data-shelf-back]");
 const nextBooks = shelfControls.querySelector("[data-shelf-next]");
 
+const bookRefresh = document.querySelector("[data-book-refresh]");
+const bookStatus = document.querySelector("[data-book-status]");
+const bookSelectionKey = "silenos-library-last-selection";
+let lastBookSelection = new Set();
+
+try {
+  lastBookSelection = new Set(JSON.parse(localStorage.getItem(bookSelectionKey) || "[]"));
+} catch {
+  // Selections still rotate during the current visit.
+}
+
 function selectLibraryBooks() {
-  if (typeof portadaCatalogo === "undefined") return;
-
   const selectionSize = bookTrack.children.length;
-  const storageKey = "silenos-library-last-selection";
-  let previousBooks = new Set();
-  try {
-    previousBooks = new Set(JSON.parse(localStorage.getItem(storageKey) || "[]"));
-  } catch {
-    // Random selection is still available without storage.
-  }
-
-  const candidates = portadaCatalogo.filter(([, href]) => !previousBooks.has(href));
+  const candidates = portadaCatalogo.filter(([, href]) => !lastBookSelection.has(href));
   const selected = [];
 
   for (let index = 0; index < selectionSize; index++) {
@@ -145,21 +146,31 @@ function selectLibraryBooks() {
   });
 
   bookTrack.replaceChildren(...cards);
-  bookTrack.scrollLeft = 0;
+  bookTrack.scrollTo({ left: 0, behavior: "instant" });
+  lastBookSelection = new Set(selected.map(([, href]) => href));
 
   try {
-    localStorage.setItem(storageKey, JSON.stringify(selected.map(([, href]) => href)));
+    localStorage.setItem(bookSelectionKey, JSON.stringify([...lastBookSelection]));
   } catch {
     // The books remain usable when storage is disabled.
   }
 }
 
-selectLibraryBooks();
-window.addEventListener("pageshow", event => {
-  if (!event.persisted) return;
+if (typeof portadaCatalogo !== "undefined") {
   selectLibraryBooks();
-  syncShelf();
-});
+  bookRefresh.addEventListener("click", () => {
+    selectLibraryBooks();
+    syncShelf();
+    bookStatus.textContent = "Se muestran nueve libros nuevos.";
+  });
+  bookRefresh.hidden = false;
+
+  window.addEventListener("pageshow", event => {
+    if (!event.persisted) return;
+    selectLibraryBooks();
+    syncShelf();
+  });
+}
 
 function syncShelf() {
   const start = parseFloat(getComputedStyle(bookTrack).paddingInlineStart);
