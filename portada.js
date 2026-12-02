@@ -96,30 +96,68 @@ const shelfControls = shelf.querySelector("[data-shelf-controls]");
 const previousBooks = shelfControls.querySelector("[data-shelf-back]");
 const nextBooks = shelfControls.querySelector("[data-shelf-next]");
 
-function shuffleBooks() {
-  const books = [...bookTrack.children];
-  for (let index = books.length - 1; index > 0; index--) {
-    const other = Math.floor(Math.random() * (index + 1));
-    [books[index], books[other]] = [books[other], books[index]];
+function selectLibraryBooks() {
+  if (typeof portadaCatalogo === "undefined") return;
+
+  const selectionSize = bookTrack.children.length;
+  const storageKey = "silenos-library-last-selection";
+  let previousBooks = new Set();
+  try {
+    previousBooks = new Set(JSON.parse(localStorage.getItem(storageKey) || "[]"));
+  } catch {
+    // Random selection is still available without storage.
   }
 
-  const storageKey = "silenos-library-first-cover";
-  try {
-    if (books[0].firstElementChild.href === sessionStorage.getItem(storageKey)) {
-      books.push(books.shift());
-    }
-    sessionStorage.setItem(storageKey, books[0].firstElementChild.href);
-  } catch {
-    // The shelf still varies when browser storage is unavailable.
+  const candidates = portadaCatalogo.filter(([, href]) => !previousBooks.has(href));
+  const selected = [];
+
+  for (let index = 0; index < selectionSize; index++) {
+    const randomIndex = Math.floor(Math.random() * candidates.length);
+    selected.push(candidates[randomIndex]);
+    candidates[randomIndex] = candidates[candidates.length - 1];
+    candidates.pop();
   }
-  bookTrack.append(...books);
+
+  const localFile = window.location.protocol === "file:";
+  const cards = selected.map(([title, href, image, collection]) => {
+    const item = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = `./${href}${localFile ? "index.html" : ""}`;
+
+    const cover = document.createElement("img");
+    cover.src = `./${image}`;
+    cover.alt = "";
+    cover.loading = "lazy";
+    cover.decoding = "async";
+
+    const label = document.createElement("span");
+    label.textContent = title;
+    link.append(cover, label);
+
+    if (collection) {
+      const caption = document.createElement("small");
+      caption.textContent = collection;
+      link.append(caption);
+    }
+
+    item.append(link);
+    return item;
+  });
+
+  bookTrack.replaceChildren(...cards);
+  bookTrack.scrollLeft = 0;
+
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(selected.map(([, href]) => href)));
+  } catch {
+    // The books remain usable when storage is disabled.
+  }
 }
 
-shuffleBooks();
+selectLibraryBooks();
 window.addEventListener("pageshow", event => {
   if (!event.persisted) return;
-  shuffleBooks();
-  bookTrack.scrollLeft = 0;
+  selectLibraryBooks();
   syncShelf();
 });
 
