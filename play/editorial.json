@@ -12,8 +12,32 @@
         "series/arandela-en-el-estudio",
         "series/arandela-cine",
         "series/el-vlog-de-arandela",
+        "series/miercoles-de-ruta",
+        "series/cine-noir",
         "albumes/rocksteady-clasico-vol-1",
-        "albumes/cool-bnb-britanico-vol-1"
+        "albumes/cool-bnb-britanico-vol-1",
+        "albumes/boom-bap-crudo-vol-1",
+        "albumes/minimal-techno",
+        "albumes/bandas-sonoras",
+        "albumes/frecuencias",
+        "albumes/type-beats",
+        "albumes/electronica",
+        "albumes/vintage",
+        "albumes/flamenco-fusion-instrumental",
+        "albumes/kingston-sunset",
+        "albumes/mistica-sufi-y-sintetizadores",
+        "albumes/coffee-and-systems-bso",
+        "albumes/el-misterio-del-theremin-bso",
+        "albumes/gaita-dub-bso",
+        "albumes/ajuste-de-cuentas",
+        "albumes/el-perro-que-recordo-el-sol-bso",
+        "albumes/la-casa-siempre-gana-bso",
+        "albumes/subterranean",
+        "albumes/echoes-of-the-cosmos",
+        "albumes/ecos-de-silencio",
+        "albumes/rockabilly-instrumental-soundtrack",
+        "albumes/surf-rock-y-spaghetti-western",
+        "albumes/retro-diner-y-underground-vibes"
       ]
     },
     {
@@ -24,8 +48,14 @@
       "profileImage": "/play/artistas/nile-silog/perfil.png",
       "fullBodyImage": "/play/artistas/nile-silog/cuerpo-entero.png",
       "links": [
-        { "label": "Spotify", "url": "https://open.spotify.com/intl-es/artist/4AMhluHVZdsE3dSoSqsy4p" },
-        { "label": "YouTube", "url": "https://www.youtube.com/user/NileSilog" }
+        {
+          "label": "Spotify",
+          "url": "https://open.spotify.com/intl-es/artist/4AMhluHVZdsE3dSoSqsy4p"
+        },
+        {
+          "label": "YouTube",
+          "url": "https://www.youtube.com/user/NileSilog"
+        }
       ],
       "obras": [
         "albumes/new-world-order",
@@ -354,9 +384,18 @@
       "profileImage": "/play/artistas/bajo-surcos/perfil.png",
       "fullBodyImage": "/play/artistas/bajo-surcos/cuerpo-entero.png",
       "links": [
-        { "label": "Apple Music", "url": "https://music.apple.com/uy/artist/bajo-surcos/1723226583" },
-        { "label": "SoundCloud", "url": "https://soundcloud.com/bajo-surcos" },
-        { "label": "DaHomlezz Beatz en YouTube", "url": "https://www.youtube.com/@DaHomlezzBeatz" }
+        {
+          "label": "Apple Music",
+          "url": "https://music.apple.com/uy/artist/bajo-surcos/1723226583"
+        },
+        {
+          "label": "SoundCloud",
+          "url": "https://soundcloud.com/bajo-surcos"
+        },
+        {
+          "label": "DaHomlezz Beatz en YouTube",
+          "url": "https://www.youtube.com/@DaHomlezzBeatz"
+        }
       ],
       "obras": [
         "albumes/sabor-anejo-mixtape-pt-i"
@@ -487,5 +526,64 @@
         "8_mDpon9Xac"
       ]
     }
+  ],
+  "rutasAnteriores": {
+    "series/arandela-en-el-estudio/CCl3LmdPOQ4/": "albumes/mistica-sufi-y-sintetizadores/",
+    "series/arandela-cine/IYGLAfBi9Ds/": "albumes/ajuste-de-cuentas/",
+    "series/el-vlog-de-arandela/0-llXwOfYD4/": "albumes/surf-rock-y-spaghetti-western/"
+  },
+  "vinculos": [
+    [
+      "series/cine-noir/V3wdySfiFa4/",
+      "albumes/coffee-and-systems-bso/"
+    ],
+    [
+      "series/arandela-cine/VvUDvs_VRRw/",
+      "albumes/el-perro-que-recordo-el-sol-bso/"
+    ],
+    [
+      "albumes/bandas-sonoras/",
+      "albumes/coffee-and-systems-bso/"
+    ],
+    [
+      "albumes/bandas-sonoras/",
+      "albumes/el-misterio-del-theremin-bso/"
+    ],
+    [
+      "albumes/bandas-sonoras/",
+      "albumes/gaita-dub-bso/"
+    ],
+    [
+      "albumes/bandas-sonoras/",
+      "albumes/ajuste-de-cuentas/"
+    ],
+    [
+      "albumes/bandas-sonoras/",
+      "albumes/el-perro-que-recordo-el-sol-bso/"
+    ],
+    [
+      "albumes/bandas-sonoras/",
+      "albumes/la-casa-siempre-gana-bso/"
+    ],
+    [
+      "albumes/bandas-sonoras/",
+      "albumes/subterranean/"
+    ],
+    [
+      "albumes/bandas-sonoras/",
+      "albumes/echoes-of-the-cosmos/"
+    ],
+    [
+      "albumes/bandas-sonoras/",
+      "albumes/rockabilly-instrumental-soundtrack/"
+    ],
+    [
+      "albumes/bandas-sonoras/",
+      "albumes/surf-rock-y-spaghetti-western/"
+    ],
+    [
+      "albumes/bandas-sonoras/",
+      "albumes/retro-diner-y-underground-vibes/"
+    ]
   ]
 }

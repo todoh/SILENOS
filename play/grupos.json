@@ -29,7 +29,8 @@
   },
   {
     "name": "MINIMAL TECHNO",
-    "type": "musica"
+    "type": "musica",
+    "sessions": true
   },
   {
     "name": "Bandas Sonoras",
@@ -161,5 +162,100 @@
     "slug": "el-motrileno",
     "cover": "NbLuI7xv6Qg",
     "description": "Álbum de Malder the Monk. Incluye «Estatus de Mayestis», adelanto con Nile Silog."
+  },
+  {
+    "name": "Boom Bap Crudo Vol. 1",
+    "type": "musica",
+    "slug": "boom-bap-crudo-vol-1"
+  },
+  {
+    "name": "Flamenco Fusión Instrumental",
+    "type": "musica",
+    "slug": "flamenco-fusion-instrumental",
+    "fullAlbum": true
+  },
+  {
+    "name": "Kingston Sunset",
+    "type": "musica",
+    "slug": "kingston-sunset",
+    "fullAlbum": true
+  },
+  {
+    "name": "Mística Sufí & Sintetizadores",
+    "type": "musica",
+    "slug": "mistica-sufi-y-sintetizadores",
+    "fullAlbum": true
+  },
+  {
+    "name": "Coffee & Systems (BSO)",
+    "type": "musica",
+    "slug": "coffee-and-systems-bso",
+    "fullAlbum": true
+  },
+  {
+    "name": "El Misterio del Theremín (BSO)",
+    "type": "musica",
+    "slug": "el-misterio-del-theremin-bso",
+    "fullAlbum": true
+  },
+  {
+    "name": "Gaita Dub (BSO)",
+    "type": "musica",
+    "slug": "gaita-dub-bso",
+    "fullAlbum": true
+  },
+  {
+    "name": "Ajuste de cuentas",
+    "type": "musica",
+    "slug": "ajuste-de-cuentas",
+    "fullAlbum": true
+  },
+  {
+    "name": "El Perro que Recordó el Sol (BSO)",
+    "type": "musica",
+    "slug": "el-perro-que-recordo-el-sol-bso",
+    "fullAlbum": true
+  },
+  {
+    "name": "La Casa Siempre Gana (BSO)",
+    "type": "musica",
+    "slug": "la-casa-siempre-gana-bso",
+    "fullAlbum": true
+  },
+  {
+    "name": "Subterranean",
+    "type": "musica",
+    "slug": "subterranean",
+    "fullAlbum": true
+  },
+  {
+    "name": "Echoes of the Cosmos",
+    "type": "musica",
+    "slug": "echoes-of-the-cosmos",
+    "fullAlbum": true
+  },
+  {
+    "name": "Ecos de Silencio",
+    "type": "musica",
+    "slug": "ecos-de-silencio",
+    "fullAlbum": true
+  },
+  {
+    "name": "Rockabilly Instrumental Soundtrack",
+    "type": "musica",
+    "slug": "rockabilly-instrumental-soundtrack",
+    "fullAlbum": true
+  },
+  {
+    "name": "Surf Rock & Spaghetti Western",
+    "type": "musica",
+    "slug": "surf-rock-y-spaghetti-western",
+    "fullAlbum": true
+  },
+  {
+    "name": "Retro Diner & Underground Vibes",
+    "type": "musica",
+    "slug": "retro-diner-y-underground-vibes",
+    "fullAlbum": true
   }
 ]

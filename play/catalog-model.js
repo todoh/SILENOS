@@ -5,6 +5,7 @@
   const sections = { serie: 'series', musica: 'albumes' };
   const collections = { personaje: 'personajes', saga: 'sagas', artista: 'artistas' };
   const number = title => Number(title.match(/\b(?:cap(?:[íi]tulo)?\.?|episodio|track|pista)\s*0*(\d+)/i)?.[1]) || Infinity;
+  const volume = title => Number(title.match(/\bvol\.?\s*(\d+)/i)?.[1]) || Infinity;
 
   function create(catalog, groups, editorial) {
     const pages = new Map();
@@ -13,7 +14,8 @@
       const path = sections[group.type] + '/' + key + '/';
       const source = catalog.filter(item => item.type === group.type && item.collection === group.name);
       const items = [...new Map(source.map(item => [item.id, item])).values()];
-      items.sort((a, b) => number(a.title) - number(b.title));
+      const position = group.sessions ? volume : number;
+      items.sort((a, b) => position(a.title) - position(b.title));
       const work = { ...group, path, title: group.name, items, cover: group.cover || items[0]?.id };
       pages.set(path, work);
       if (group.type === 'serie') {
@@ -40,7 +42,22 @@
       pages.set(path, page);
       return page;
     });
-    return { works, hubs, pages, loose, featured: pages.get(editorial.destacado) };
+    const aliases = new Map();
+    for (const [from, to] of Object.entries(editorial.rutasAnteriores || {})) {
+      const target = pages.get(to);
+      if (target && !pages.has(from)) aliases.set(from, target);
+    }
+
+    const companions = new Map();
+    for (const [first, second] of editorial.vinculos || []) {
+      if (!pages.has(first) || !pages.has(second)) continue;
+      for (const [from, to] of [[first, second], [second, first]]) {
+        if (!companions.has(from)) companions.set(from, []);
+        companions.get(from).push(pages.get(to));
+      }
+    }
+
+    return { works, hubs, pages, aliases, companions, loose, featured: pages.get(editorial.destacado) };
   }
 
   const model = { base, create };

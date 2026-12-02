@@ -11,7 +11,7 @@ function randomHomeOrder(items, key) {
 
 function renderPlay() {
   const { base } = PlayCatalog;
-  const { works, hubs, pages } = PlayCatalog.create(data, groups, playEditorial);
+  const { works, hubs, pages, aliases, companions } = PlayCatalog.create(data, groups, playEditorial);
   const url = path => base + path;
   const link = (path, title) => `<a href="${url(path)}">${esc(title)}</a>`;
   const image = (id, eager = false, wide = false) => id
@@ -24,7 +24,13 @@ function renderPlay() {
   const count = (n, singular, plural) => `${n} ${n === 1 ? singular : plural}`;
   const labels = { serie: 'Serie', musica: 'Álbum', personaje: 'Personaje', saga: 'Saga', artista: 'Artista', capitulo: 'Capítulo' };
   const albumContents = page => page.fullAlbum ? 'Lanzamiento completo'
-    : count(page.items.length, 'pista', 'pistas');
+    : page.sessions ? count(page.items.length, 'sesión', 'sesiones')
+      : count(page.items.length, 'pista', 'pistas');
+  const companionLinks = page => {
+    const entries = companions.get(page.path);
+    return entries?.length ? `<nav class="play-episode-nav play-related-nav" aria-label="Obras relacionadas">
+      ${entries.map(item => link(item.path, item.title + ' →')).join('')}</nav>` : '';
+  };
 
   function tile(page) {
     const meta = page.type === 'serie' ? count(page.items.length, 'capítulo', 'capítulos')
@@ -207,8 +213,8 @@ function renderPlay() {
     });
   }
   const route = location.pathname.slice(base.length).replace(/index\.html$/, '').replace(/\/?$/, '/');
-  const section = route.split('/')[0];
-  const page = pages.get(route);
+  const page = pages.get(route) || aliases.get(route);
+  const section = (page?.path || route).split('/')[0];
   const titles = { series: 'Series', albumes: 'Música', colecciones: 'Colecciones' };
   const navPath = url(page?.type === 'capitulo' ? 'series/' : page?.related ? 'colecciones/' : section ? section + '/' : '');
   document.querySelectorAll('.play-toolbar nav a').forEach(anchor => {
@@ -272,7 +278,7 @@ function renderPlay() {
       <nav class="play-episode-nav" aria-label="Capítulos de la serie">
         ${previous ? link(previous.path, '← Capítulo anterior') : ''}
         ${next ? link(next.path, 'Capítulo siguiente →') : ''}
-      </nav><div class="play-description">${descriptionHTML(page.description)}</div></article>`;
+      </nav>${companionLinks(page)}<div class="play-description">${descriptionHTML(page.description)}</div></article>`;
     return;
   }
   if (page) {
@@ -299,7 +305,8 @@ function renderPlay() {
       ${page.episodes ? shelf('Capítulos', page.episodes) : ''}
       ${page.type === 'musica' ? `<section data-music-queue>${page.fullAlbum && page.items.length === 1
         ? `<h2>Escuchar el lanzamiento completo</h2>${itemButton(page.items[0], false)}`
-        : `<h2>Pistas</h2><ol class="play-tracks">${page.items.map(item => `<li>${itemButton(item, false)}</li>`).join('')}</ol>`}</section>` : ''}
+        : `<h2>${page.sessions ? 'Sesiones' : 'Pistas'}</h2><ol class="play-tracks">${page.items.map(item => `<li>${itemButton(item, false)}</li>`).join('')}</ol>`}</section>` : ''}
+      ${companionLinks(page)}
       ${shelf('Series', related.filter(item => item.type === 'serie'))}
       ${page.type === 'artista' ? artistCatalog(page) : shelf('Álbumes', related.filter(item => item.type === 'musica'))}
       ${page.type !== 'artista' && page.related && !related.length ? '<p>Todavía no hay obras publicadas.</p>' : ''}

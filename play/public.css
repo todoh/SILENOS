@@ -80,6 +80,7 @@
 .play-preview img { position: absolute; opacity: .7; }
 .play-preview span { position: relative; }
 .play-episode-nav { display: flex; justify-content: space-between; gap: 1rem; margin-block: 1rem; }
+.play-related-nav { flex-wrap: wrap; justify-content: flex-start; }
 .play-description { max-width: 75ch; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
 .play-tracks { padding-inline-start: 2rem; }
 .play-track { width: 100%; text-align: left; background: #1d1b20; color: inherit; border: 0; padding: .85rem; margin-bottom: .35rem; border-radius: .4rem; }
@@ -291,3 +292,12 @@
 .play-queue button:hover:not(:disabled) { background: #58313b; }
 .play-queue button:disabled { opacity: .35; cursor: default; }
 #player-overlay.minimized:has(.play-queue) #player .player-controls { top: 56px; }
+
+@media (max-width: 800px) {
+  .play-public #player-overlay.minimized { padding-bottom: 0; }
+  .play-public #player-overlay.minimized #player {
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+}

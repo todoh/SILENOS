@@ -8,7 +8,7 @@ const model = create(json('catalogo.json'), json('grupos.json'), json('editorial
 const template = read('index.html');
 const routes = new Map([
   ['series/', 'Series'], ['albumes/', 'Música'], ['colecciones/', 'Colecciones'], ['shorts/', 'Shorts'],
-  ...Array.from(model.pages, ([route, page]) => [route, page.title])
+  ...Array.from([...model.pages, ...model.aliases], ([route, page]) => [route, page.title])
 ]);
 const escape = value => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
