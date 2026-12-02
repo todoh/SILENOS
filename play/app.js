@@ -16,7 +16,7 @@ function render() {
   });
   document.title = 'Shorts · SILENOS PLAY';
   const all = filtered();
-  if(view==='shorts'){let shorts=all.filter(v=>v.type==='short').sort((a,b)=>(shortOrder.get(a.id)??Infinity)-(shortOrder.get(b.id)??Infinity));content.innerHTML=`${shorts.length?`<div class="feed">${shorts.map((v,i)=>`<div class="feeditem" data-id="${esc(v.id)}"><div class="feedframe"></div><div class="feedinfo"><div class="eyebrow">SHORT ${i+1} / ${shorts.length}</div><h2>${esc(v.title)}</h2><p>${esc(v.collection)}</p><p>↓ Desliza para ver más</p></div></div>`).join('')}</div>`:'<div class="empty">Todavía no hay shorts.</div>'}`;feedObserver=new IntersectionObserver(entries=>entries.forEach(e=>{let f=e.target.querySelector('.feedframe');if(e.isIntersecting&&e.intersectionRatio>=.7&&!document.hidden&&document.querySelector('#player-overlay').hidden){if(!f.firstElementChild)f.innerHTML=embed(e.target.dataset.id,true)}else f.innerHTML=''}),{root:document.querySelector('.feed'),threshold:[0,.7]});document.querySelectorAll('.feeditem').forEach(e=>feedObserver.observe(e));return}
+  if(view==='shorts'){let shorts=all.filter(v=>v.type==='short').sort((a,b)=>(shortOrder.get(a.id)??Infinity)-(shortOrder.get(b.id)??Infinity));content.innerHTML=`${shorts.length?`<div class="feed">${shorts.map((v,i)=>`<div class="feeditem" data-id="${esc(v.id)}"><div class="feedframe"></div><div class="feedinfo"><div class="eyebrow">SHORT ${i+1} / ${shorts.length}</div><h2>${esc(v.title)}</h2><p>${esc(v.collection)}</p><p>↓ Desliza para ver más</p></div></div>`).join('')}</div>`:'<div class="empty">Todavía no hay shorts.</div>'}`;feedObserver=new IntersectionObserver(entries=>entries.forEach(e=>{let f=e.target.querySelector('.feedframe');if(e.isIntersecting&&e.intersectionRatio>=.7&&document.querySelector('#player-overlay').hidden){if(!f.firstElementChild)f.innerHTML=embed(e.target.dataset.id,true)}else f.innerHTML=''}),{root:document.querySelector('.feed'),threshold:[0,.7]});document.querySelectorAll('.feeditem').forEach(e=>feedObserver.observe(e));return}
 }
 function descriptionHTML(text){
   const pattern=/https?:\/\/[^\s<>"']+|www\.[^\s<>"']+/gi;
@@ -208,12 +208,11 @@ function closePlayer() {
   playerBody.innerHTML = '';
   queue = [];
   queuePosition = -1;
-  if (view === 'shorts' && feedObserver && !document.hidden) {
+  if (view === 'shorts' && feedObserver) {
     feedObserver.disconnect();
     document.querySelectorAll('.feeditem').forEach(item => feedObserver.observe(item));
   }
 }
 document.querySelector('.close').onclick=closePlayer;document.querySelector('#player-minimize').onclick=()=>setPlayerMinimized(true);document.querySelector('#player-expand').onclick=()=>setPlayerMinimized(false);document.querySelector('#player-overlay').addEventListener('click',e=>{if(e.target===e.currentTarget&&!e.currentTarget.classList.contains('minimized'))setPlayerMinimized(true)});document.addEventListener('keydown',e=>{let overlay=document.querySelector('#player-overlay');if(e.key==='Escape'&&!overlay.hidden&&!overlay.classList.contains('minimized')){e.preventDefault();setPlayerMinimized(true)}});async function loadCatalog(){async function read(url){const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw Error('Sin conexión');const value=await response.json();if(!Array.isArray(value))throw Error('Datos no válidos');return value}try{const values=await Promise.all([read('/api/catalogo'),read('/api/grupos')]);[data,groups]=values}catch{const values=await Promise.all([read('/play/catalogo.json'),read('/play/grupos.json')]);[data,groups]=values}}
-document.addEventListener('visibilitychange',()=>{if(view!=='shorts'||!feedObserver)return;if(document.hidden)document.querySelectorAll('.feedframe').forEach(f=>f.innerHTML='');else{feedObserver.disconnect();document.querySelectorAll('.feeditem').forEach(e=>feedObserver.observe(e))}});
 async function start(){try{if(view!=='editor'){const response=await fetch('/play/editorial.json');if(!response.ok)throw Error('Configuración editorial no disponible');playEditorial=await response.json()}await loadCatalog();if(view==='shorts')shuffleShorts();render();catalogReady=true;if(view!=='editor')setInterval(async()=>{try{let old=JSON.stringify([data,groups]);await loadCatalog();if(JSON.stringify([data,groups])!==old)render()}catch{}},3000)}catch{content.innerHTML='<div class="empty">No se ha podido cargar el catálogo. Comprueba que catalogo.json y grupos.json están junto a la web.</div>'}}
 start();
