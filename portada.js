@@ -50,11 +50,78 @@ selectSlide(0);
 slideStack.setAttribute("aria-live", "polite");
 slideControls.hidden = false;
 
+const bookVideos = [...document.querySelectorAll("[data-book-videos] video")];
+const bookMotion = document.querySelector("[data-book-motion]");
+const visibleBookVideos = new Set();
+let bookMotionEnabled = !reducedMotion.matches;
+
+function syncBookMotion() {
+  bookMotion.textContent = bookMotionEnabled ? "Pausar animaciones" : "Reproducir animaciones";
+  bookVideos.forEach(video => {
+    if (bookMotionEnabled && visibleBookVideos.has(video) && !document.hidden) {
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+    }
+  });
+}
+
+if ("IntersectionObserver" in window) {
+  const bookVideoObserver = new IntersectionObserver(entries => {
+    entries.forEach(({ target, isIntersecting }) => {
+      if (isIntersecting) visibleBookVideos.add(target);
+      else visibleBookVideos.delete(target);
+    });
+    syncBookMotion();
+  }, { threshold: 0.25 });
+  bookVideos.forEach(video => bookVideoObserver.observe(video));
+} else {
+  bookVideos.forEach(video => visibleBookVideos.add(video));
+}
+bookMotion.addEventListener("click", () => {
+  bookMotionEnabled = !bookMotionEnabled;
+  syncBookMotion();
+});
+reducedMotion.addEventListener("change", event => {
+  bookMotionEnabled = !event.matches;
+  syncBookMotion();
+});
+document.addEventListener("visibilitychange", syncBookMotion);
+syncBookMotion();
+bookMotion.hidden = false;
+
 const shelf = document.querySelector("[data-shelf]");
 const bookTrack = shelf.querySelector(".book-track");
 const shelfControls = shelf.querySelector("[data-shelf-controls]");
 const previousBooks = shelfControls.querySelector("[data-shelf-back]");
 const nextBooks = shelfControls.querySelector("[data-shelf-next]");
+
+function shuffleBooks() {
+  const books = [...bookTrack.children];
+  for (let index = books.length - 1; index > 0; index--) {
+    const other = Math.floor(Math.random() * (index + 1));
+    [books[index], books[other]] = [books[other], books[index]];
+  }
+
+  const storageKey = "silenos-library-first-cover";
+  try {
+    if (books[0].firstElementChild.href === sessionStorage.getItem(storageKey)) {
+      books.push(books.shift());
+    }
+    sessionStorage.setItem(storageKey, books[0].firstElementChild.href);
+  } catch {
+    // The shelf still varies when browser storage is unavailable.
+  }
+  bookTrack.append(...books);
+}
+
+shuffleBooks();
+window.addEventListener("pageshow", event => {
+  if (!event.persisted) return;
+  shuffleBooks();
+  bookTrack.scrollLeft = 0;
+  syncShelf();
+});
 
 function syncShelf() {
   const start = parseFloat(getComputedStyle(bookTrack).paddingInlineStart);
