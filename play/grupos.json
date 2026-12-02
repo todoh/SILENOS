@@ -92,5 +92,67 @@
     "name": "Time Does Not Obey",
     "type": "serie",
     "verticalThumbnail": true
+  },
+  {
+    "name": "New World Order",
+    "type": "musica",
+    "slug": "new-world-order",
+    "cover": "ktvnDVzdiME",
+    "description": "Seis pistas identificadas. El orden de esta edición de PLAY sigue la captura del canal y está pendiente de confirmación."
+  },
+  {
+    "name": "Trabajo 2",
+    "type": "musica",
+    "slug": "trabajo-2",
+    "cover": "Qrsb4GJd8sA",
+    "description": "The Mixtape. Las pistas siguen el orden de las carátulas numeradas."
+  },
+  {
+    "name": "Trabajo 1",
+    "type": "musica",
+    "slug": "trabajo-1",
+    "cover": "P_9HlSakDvg"
+  },
+  {
+    "name": "Trabajo 3",
+    "type": "musica",
+    "slug": "trabajo-3",
+    "cover": "JrUM8Nir2bw",
+    "description": "Cuatro pistas identificadas. La lista completa y el orden están pendientes de confirmación."
+  },
+  {
+    "name": "Cortos y Compactos Volumen 1",
+    "type": "musica",
+    "slug": "cortos-y-compactos-volumen-1",
+    "cover": "i-2uMOoG1sE",
+    "fullAlbum": true
+  },
+  {
+    "name": "Tesoro",
+    "type": "musica",
+    "slug": "tesoro",
+    "cover": "hxACOgLyUUI",
+    "fullAlbum": true
+  },
+  {
+    "name": "The Hashishian Files Vol. 1",
+    "type": "musica",
+    "slug": "the-hashishian-files-vol-1",
+    "cover": "WuPX1BudO1U",
+    "description": "Cuatro pistas disponibles. La lista completa y el orden están pendientes de confirmación."
+  },
+  {
+    "name": "Escuela Sin Educación EP",
+    "type": "musica",
+    "slug": "escuela-sin-educacion-ep",
+    "cover": "yLZ_RaU-Ocw",
+    "description": "EP de Malder y URBXN. Por ahora está disponible «Sigo en la movida», con Tejeda DMX."
+  },
+  {
+    "name": "Sabor Añejo Mixtape Pt I",
+    "type": "musica",
+    "slug": "sabor-anejo-mixtape-pt-i",
+    "cover": "L8wXyvVJyJY",
+    "fullAlbum": true
   }
 ]
