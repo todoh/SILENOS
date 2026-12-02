@@ -158,10 +158,39 @@ function selectLibraryBooks() {
 
 if (typeof portadaCatalogo !== "undefined") {
   selectLibraryBooks();
-  bookRefresh.addEventListener("click", () => {
-    selectLibraryBooks();
-    syncShelf();
-    bookStatus.textContent = "Se muestran nueve libros nuevos.";
+  bookRefresh.addEventListener("click", async () => {
+    if (bookRefresh.getAttribute("aria-disabled") === "true") return;
+    bookRefresh.setAttribute("aria-disabled", "true");
+
+    const canAnimate = typeof bookTrack.animate === "function";
+    const clear = { opacity: 1, filter: "blur(0px)", transform: "translateY(0)" };
+    const mist = { opacity: 0, filter: "blur(5px)", transform: "translateY(-4px)" };
+    let fadeOut;
+
+    try {
+      if (canAnimate && !reducedMotion.matches) {
+        fadeOut = bookTrack.animate([clear, mist], {
+          duration: 230, easing: "ease-in", fill: "forwards"
+        });
+        await fadeOut.finished.catch(() => {});
+      }
+
+      selectLibraryBooks();
+      syncShelf();
+      fadeOut?.cancel();
+
+      if (canAnimate && !reducedMotion.matches) {
+        const fadeIn = bookTrack.animate([
+          { ...mist, transform: "translateY(5px)" },
+          clear
+        ], { duration: 420, easing: "cubic-bezier(.2, .65, .25, 1)" });
+        await fadeIn.finished.catch(() => {});
+      }
+      bookStatus.textContent = "Se muestran nueve libros nuevos.";
+    } finally {
+      fadeOut?.cancel();
+      bookRefresh.removeAttribute("aria-disabled");
+    }
   });
   bookRefresh.hidden = false;
 
