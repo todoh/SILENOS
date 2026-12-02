@@ -31,69 +31,189 @@ function descriptionHTML(text){
   }
   return result+esc((text||'').slice(last));
 }
-function embed(id,autoplay=false){return `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0${autoplay?'&autoplay=1&playsinline=1':''}" title="Reproductor de YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`}
+function embed(id, autoplay = false, api = false) {
+  const params = new URLSearchParams({ rel: '0' });
+  if (autoplay) {
+    params.set('autoplay', '1');
+    params.set('playsinline', '1');
+  }
+  if (api) {
+    params.set('enablejsapi', '1');
+    params.set('origin', location.origin);
+  }
+  return `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?${esc(params.toString())}" title="Reproductor de YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+}
 
-let musicQueue = [];
-let musicPosition = -1;
+const playerOverlay = document.querySelector('#player-overlay');
+const playerBody = document.querySelector('#playerbody');
+let queue = [], queuePosition = -1;
+let youtubeApi, youtubePlayer, youtubeReady = false, canAdvance = false;
+
+function loadYouTubeApi() {
+  if (window.YT?.Player) return Promise.resolve();
+  if (!youtubeApi) {
+    youtubeApi = new Promise((resolve, reject) => {
+      window.onYouTubeIframeAPIReady = resolve;
+      const script = document.createElement('script');
+      script.src = 'https://www.youtube.com/iframe_api';
+      script.onerror = () => {
+        script.remove();
+        reject(new Error('No se pudo cargar la API de YouTube'));
+      };
+      document.head.append(script);
+    }).catch(() => {
+      youtubeApi = null;
+    });
+  }
+  return youtubeApi;
+}
+
+function destroyYouTubePlayer() {
+  youtubeReady = false;
+  canAdvance = false;
+  const previous = youtubePlayer;
+  youtubePlayer = null;
+  previous?.destroy();
+}
 
 function playSelection(trigger) {
   const item = data[Number(trigger.dataset.play)];
   if (!item) return;
   const scope = trigger.closest('[data-music-queue]');
-  const candidates = scope
-    ? Array.from(scope.querySelectorAll('[data-play]'), button => data[Number(button.dataset.play)])
-    : data;
-  musicQueue = item.type === 'musica'
-    ? [...new Map(candidates.filter(track => track?.type === 'musica').map(track => [track.id, track])).values()]
-    : [];
-  musicPosition = musicQueue.findIndex(track => track.id === item.id);
-  player(item);
+  const episode = trigger.dataset.seriesQueue;
+  let candidates = [item];
+  if (episode) {
+    candidates = PlayCatalog.create(data, groups, playEditorial).pages.get(episode)?.items || candidates;
+  } else if (item.type === 'musica') {
+    const tracks = scope
+      ? Array.from(scope.querySelectorAll('[data-play]'), button => data[Number(button.dataset.play)])
+      : data;
+    candidates = tracks.filter(track => track?.type === 'musica');
+  }
+  queue = [...new Map(candidates.map(entry => [entry.id, entry])).values()];
+  queuePosition = queue.findIndex(entry => entry.id === item.id);
+  if (queuePosition < 0) {
+    queue = [item];
+    queuePosition = 0;
+  }
+  showVideo(item);
   setPlayerMinimized(false);
+  document.querySelector('#player-minimize').focus({ preventScroll: true });
 }
 
-function player(item) {
-  const hasQueue = musicPosition >= 0 && musicQueue.length > 1;
-  const body = document.querySelector('#playerbody');
-  body.innerHTML = `${hasQueue ? `<div class="play-queue" role="group" aria-label="Cambiar de pista">
-    <button type="button" data-track-step="-1" aria-label="Pista anterior" title="Pista anterior" ${musicPosition === 0 ? 'disabled' : ''}>⏮</button>
-    <span aria-live="polite">${musicPosition + 1} / ${musicQueue.length}</span>
-    <button type="button" data-track-step="1" aria-label="Pista siguiente" title="Pista siguiente" ${musicPosition === musicQueue.length - 1 ? 'disabled' : ''}>⏭</button>
-  </div>` : ''}<div class="playerframe">${embed(item.id,true)}</div><div class="player-details"><h2>${esc(item.title)}</h2><p>${descriptionHTML(item.description)}</p></div>`;
-  body.querySelector('iframe').style.cssText = 'width:100%;height:100%;border:0';
-  document.querySelector('#player-overlay').hidden = false;
+function showVideo(item) {
+  if (!playerBody.firstElementChild) {
+    playerBody.innerHTML = '<div class="player-queue-slot"></div><div class="playerframe"></div><div class="player-details"></div>';
+  }
+  playerBody.querySelector('.player-queue-slot').innerHTML = queue.length > 1 ? `<div class="play-queue" role="group" aria-label="Lista de reproducción">
+    <button type="button" data-track-step="-1" aria-label="Anterior" title="Anterior" ${queuePosition === 0 ? 'disabled' : ''}>⏮</button>
+    <span aria-live="polite">${queuePosition + 1} / ${queue.length}</span>
+    <button type="button" data-track-step="1" aria-label="Siguiente" title="Siguiente" ${queuePosition === queue.length - 1 ? 'disabled' : ''}>⏭</button>
+  </div>` : '';
+  playerBody.querySelector('.player-details').innerHTML = `<h2>${esc(item.title)}</h2><p>${descriptionHTML(item.description)}</p>`;
+  playerOverlay.hidden = false;
   document.querySelectorAll('.feedframe').forEach(frame => frame.innerHTML = '');
+
+  canAdvance = false;
+  if (youtubeReady) {
+    youtubePlayer.loadVideoById(item.id);
+    return;
+  }
+  destroyYouTubePlayer();
+  const frame = playerBody.querySelector('.playerframe');
+  frame.innerHTML = embed(item.id, true, true);
+  const iframe = frame.firstElementChild;
+  iframe.style.cssText = 'width:100%;height:100%;border:0';
+  loadYouTubeApi().then(() => {
+    if (!iframe.isConnected || !window.YT?.Player) return;
+    youtubePlayer = new window.YT.Player(iframe, {
+      events: {
+        onReady(event) {
+          if (event.target !== youtubePlayer) return;
+          youtubeReady = true;
+          canAdvance = event.target.getPlayerState() === window.YT.PlayerState.PLAYING;
+        },
+        onStateChange(event) {
+          if (event.target !== youtubePlayer) return;
+          if (event.data === window.YT.PlayerState.PLAYING) canAdvance = true;
+          if (event.data === window.YT.PlayerState.ENDED && canAdvance) {
+            canAdvance = false;
+            stepQueue(1);
+          }
+        }
+      }
+    });
+  });
 }
 
-document.querySelector('#playerbody').addEventListener('click', event => {
+function stepQueue(step) {
+  const position = queuePosition + step;
+  const item = queue[position];
+  if (!item) return;
+  queuePosition = position;
+  showVideo(item);
+}
+
+playerBody.addEventListener('click', event => {
   const control = event.target.closest('[data-track-step]');
   if (!control) return;
-  const position = musicPosition + Number(control.dataset.trackStep);
-  const item = musicQueue[position];
-  if (!item) return;
-  musicPosition = position;
-  player(item);
-  const body = event.currentTarget;
-  const sameDirection = body.querySelector(`[data-track-step="${control.dataset.trackStep}"]:enabled`);
-  (sameDirection || body.querySelector('[data-track-step]:enabled'))?.focus({ preventScroll: true });
+  const { trackStep } = control.dataset;
+  stepQueue(Number(trackStep));
+  const sameDirection = playerBody.querySelector(`[data-track-step="${trackStep}"]:enabled`);
+  (sameDirection || playerBody.querySelector('[data-track-step]:enabled'))?.focus({ preventScroll: true });
 });
 
 function renderEditor(){let v=data[editing]||{id:'',title:'',type:'video',collection:'',description:''};content.innerHTML=`<div class="pagehead"><div class="eyebrow">TU ESPACIO CREATIVO</div><h1>Editor de contenido <span style="color:var(--lime)">✳</span></h1><p>Añade vídeos y organízalos en colecciones.</p></div><div class="editorgrid"><form class="panel" id="form"><h2>${editing<0?'Añadir contenido':'Editar contenido'}</h2><label>Enlace de YouTube o ID</label><input name="url" required value="${esc(v.id)}" placeholder="https://youtube.com/watch?v=..."><label>Título</label><input name="title" required value="${esc(v.title)}" placeholder="Nombre del vídeo"><label>Tipo de contenido</label><select name="type">${['video','short','serie','musica'].map(t=>`<option value="${t}" ${t===v.type?'selected':''}>${typeName(t)}</option>`).join('')}</select><label>Colección o serie</label><input name="collection" list="collections" value="${esc(v.collection)}" placeholder="Ej. Arandela colocada"><datalist id="collections">${[...new Set(data.map(x=>x.collection).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist><label>Descripción</label><textarea name="description">${esc(v.description)}</textarea><div class="actions"><button class="btn primary">Guardar contenido</button><button class="btn" type="button" id="cancel">Limpiar</button></div><p class="help">Los cambios se guardan en el catálogo compartido en cuanto pulsas Guardar y aparecen en Silenos Play automáticamente.</p></form><div class="panel"><h2>Tu catálogo <span style="color:var(--lime)">${data.length}</span></h2><input id="editsearch" placeholder="Buscar por título o colección"><div class="actions"><button class="btn" id="export">↓ Exportar JSON</button><button class="btn" id="import">↑ Importar JSON</button><input class="hidden" type="file" id="file" accept="application/json"></div><p class="help">Importar sustituye el catálogo actual. Exporta una copia antes si quieres conservarlo.</p><div class="editorlist" id="editorlist"></div></div></div>`;editList('');document.querySelector('#form').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target),raw=f.get('url').trim(),m=raw.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/)||raw.match(/^([\w-]{11})$/);if(!m){alert('Introduce un enlace o ID válido de YouTube.');return}let item={id:m[1],title:f.get('title').trim(),type:f.get('type'),collection:f.get('collection').trim(),description:f.get('description').trim()};if(editing<0)data.unshift(item);else data[editing]=item;try{await save();editing=-1;render()}catch(err){alert('No se pudo guardar. Comprueba que el servidor está funcionando.');await loadCatalog()}};document.querySelector('#cancel').onclick=()=>{editing=-1;render()};document.querySelector('#editsearch').oninput=e=>editList(e.target.value);document.querySelector('#export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='silenos-catalogo.json';a.click();URL.revokeObjectURL(a.href)};document.querySelector('#import').onclick=()=>document.querySelector('#file').click();document.querySelector('#file').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d)||!d.every(v=>v&&/^[\w-]{11}$/.test(v.id)&&typeof v.title==='string'&&['video','short','serie','musica'].includes(v.type)))throw Error();if(confirm('¿Sustituir el catálogo actual por el archivo importado?')){data=d;await save();render()}}catch{alert('El archivo no contiene un catálogo válido.')}}}
 function editList(q){document.querySelector('#editorlist').innerHTML=data.map((v,i)=>({v,i})).filter(({v})=>(v.title+' '+v.collection).toLowerCase().includes(q.toLowerCase())).slice(0,100).map(({v,i})=>`<div class="edititem"><span>${esc(v.title)} <small>· ${typeName(v.type)}</small></span><button data-edit="${i}">Editar</button><button data-delete="${i}" aria-label="Eliminar ${esc(v.title)}">×</button></div>`).join('')+'<p class="help">Se muestran hasta 100 resultados. Usa el buscador para encontrar más.</p>'}
+const searchInput = document.querySelector('#search');
+const isShortsPath = path => /^\/play\/shorts(?:\/index\.html)?\/?$/.test(path);
+let renderedPath = location.pathname;
+let catalogReady = false;
+
+function renderPlayRoute() {
+  const path = location.pathname;
+  const nextView = isShortsPath(path) ? 'shorts' : 'inicio';
+  if (nextView === 'shorts' && view !== 'shorts') shuffleShorts();
+  renderedPath = path;
+  view = nextView;
+  searchInput.value = query = '';
+  if (!playerOverlay.hidden) setPlayerMinimized(true);
+  render();
+  content.focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+}
+
+document.addEventListener('click', event => {
+  if (!catalogReady || view === 'editor' || event.defaultPrevented || event.button !== 0 ||
+      event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const link = event.target.closest('a[href]');
+  if (!link || link.target || link.hasAttribute('download')) return;
+  const url = new URL(link.href);
+  if (url.origin !== location.origin || !url.pathname.startsWith(PlayCatalog.base) ||
+      url.search || url.hash) return;
+  event.preventDefault();
+  if (url.href !== location.href) history.pushState(null, '', url.href);
+  renderPlayRoute();
+});
+
+window.addEventListener('popstate', () => {
+  if (catalogReady && view !== 'editor' && location.pathname !== renderedPath) renderPlayRoute();
+});
+
 document.addEventListener('click',async e=>{
-  const preview = e.target.closest('.play-preview');
-  if (preview) {
-    const item = data[Number(preview.dataset.play)];
-    if (!item) return;
-    const frame = document.createElement('div');
-    frame.className = 'play-inline-player';
-    frame.innerHTML = embed(item.id, true);
-    preview.replaceWith(frame);
-    frame.querySelector('iframe').focus();
-    return;
-  }
   let p=e.target.closest('[data-play]');if(p){playSelection(p);return}let ed=e.target.closest('[data-edit]');if(ed){editing=+ed.dataset.edit;render();window.scrollTo(0,0);return}let del=e.target.closest('[data-delete]');if(del&&confirm('¿Eliminar este contenido?')){data.splice(+del.dataset.delete,1);try{await save();render()}catch(err){alert('No se pudo guardar. Comprueba que el servidor está funcionando.');await loadCatalog();render()}}});document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();document.querySelector('#search').focus()}if(e.key==='Enter'&&e.target.matches('[data-play]:not(button)'))playSelection(e.target)});document.querySelector('#search').oninput=e=>{query=e.target.value;if(view==='editor')return;render()};function setPlayerMinimized(minimized){let overlay=document.querySelector('#player-overlay'),player=document.querySelector('#player');overlay.classList.toggle('minimized',minimized);player.setAttribute('aria-modal',String(!minimized));document.querySelector('#player-minimize').hidden=minimized;document.querySelector('#player-expand').hidden=!minimized}
-function closePlayer(){document.querySelector('#player-overlay').hidden=true;document.querySelector('#playerbody').innerHTML='';if(view==='shorts'&&feedObserver&&!document.hidden){feedObserver.disconnect();document.querySelectorAll('.feeditem').forEach(e=>feedObserver.observe(e))}}
+function closePlayer() {
+  playerOverlay.hidden = true;
+  destroyYouTubePlayer();
+  playerBody.innerHTML = '';
+  queue = [];
+  queuePosition = -1;
+  if (view === 'shorts' && feedObserver && !document.hidden) {
+    feedObserver.disconnect();
+    document.querySelectorAll('.feeditem').forEach(item => feedObserver.observe(item));
+  }
+}
 document.querySelector('.close').onclick=closePlayer;document.querySelector('#player-minimize').onclick=()=>setPlayerMinimized(true);document.querySelector('#player-expand').onclick=()=>setPlayerMinimized(false);document.querySelector('#player-overlay').addEventListener('click',e=>{if(e.target===e.currentTarget&&!e.currentTarget.classList.contains('minimized'))setPlayerMinimized(true)});document.addEventListener('keydown',e=>{let overlay=document.querySelector('#player-overlay');if(e.key==='Escape'&&!overlay.hidden&&!overlay.classList.contains('minimized')){e.preventDefault();setPlayerMinimized(true)}});async function loadCatalog(){async function read(url){const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw Error('Sin conexión');const value=await response.json();if(!Array.isArray(value))throw Error('Datos no válidos');return value}try{const values=await Promise.all([read('/api/catalogo'),read('/api/grupos')]);[data,groups]=values}catch{const values=await Promise.all([read('/play/catalogo.json'),read('/play/grupos.json')]);[data,groups]=values}}
 document.addEventListener('visibilitychange',()=>{if(view!=='shorts'||!feedObserver)return;if(document.hidden)document.querySelectorAll('.feedframe').forEach(f=>f.innerHTML='');else{feedObserver.disconnect();document.querySelectorAll('.feeditem').forEach(e=>feedObserver.observe(e))}});
-async function start(){try{if(view!=='editor'){const response=await fetch('/play/editorial.json');if(!response.ok)throw Error('Configuración editorial no disponible');playEditorial=await response.json()}await loadCatalog();if(view==='shorts')shuffleShorts();render();if(view!=='editor')setInterval(async()=>{try{let old=JSON.stringify([data,groups]);await loadCatalog();if(JSON.stringify([data,groups])!==old)render()}catch{}},3000)}catch{content.innerHTML='<div class="empty">No se ha podido cargar el catálogo. Comprueba que catalogo.json y grupos.json están junto a la web.</div>'}}
+async function start(){try{if(view!=='editor'){const response=await fetch('/play/editorial.json');if(!response.ok)throw Error('Configuración editorial no disponible');playEditorial=await response.json()}await loadCatalog();if(view==='shorts')shuffleShorts();render();catalogReady=true;if(view!=='editor')setInterval(async()=>{try{let old=JSON.stringify([data,groups]);await loadCatalog();if(JSON.stringify([data,groups])!==old)render()}catch{}},3000)}catch{content.innerHTML='<div class="empty">No se ha podido cargar el catálogo. Comprueba que catalogo.json y grupos.json están junto a la web.</div>'}}
 start();

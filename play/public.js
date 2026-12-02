@@ -56,8 +56,8 @@ function renderPlay() {
       ${more ? link(more, 'Ver todo →') : ''}</div>
       <div class="${layout}">${entries.map(renderEntry).join('')}</div></section>`;
   }
-  function itemButton(item, preview) {
-    return `<button class="${preview ? 'play-preview' : 'play-track'}" data-play="${data.indexOf(item)}">
+  function itemButton(item, preview, seriesPath) {
+    return `<button class="${preview ? 'play-preview' : 'play-track'}" data-play="${data.indexOf(item)}"${seriesPath ? ` data-series-queue="${esc(seriesPath)}"` : ''}>
       ${preview ? image(item.id, true) : ''}<span>${preview ? '▶ Reproducir' : '▶ ' + esc(item.title)}</span>
     </button>`;
   }
@@ -268,7 +268,7 @@ function renderPlay() {
     const item = page.item || work.items[position];
     content.innerHTML = `<article class="play-detail">
       <p class="play-back">${link(work?.path || 'series/', '← ' + (work?.title || 'Series'))}</p><h1>${esc(page.title)}</h1>
-      ${itemButton(item, true)}
+      ${itemButton(item, true, work?.path)}
       <nav class="play-episode-nav" aria-label="Capítulos de la serie">
         ${previous ? link(previous.path, '← Capítulo anterior') : ''}
         ${next ? link(next.path, 'Capítulo siguiente →') : ''}
