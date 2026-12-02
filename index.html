@@ -19,9 +19,9 @@
   <meta name="twitter:title" content="SILENOS">
   <meta name="twitter:description" content="Historias, libros y herramientas para crear.">
   <meta name="twitter:image" content="https://www.silenos.es/portada.png">
-  <link rel="stylesheet" href="./portada.css?v=10">
+  <link rel="stylesheet" href="./portada.css?v=11">
   <script src="./portada-catalogo.js?v=1" defer></script>
-  <script src="./portada.js?v=12" defer></script>
+  <script src="./portada.js?v=13" defer></script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-0KWWBWB4MS"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -255,9 +255,13 @@
           <button type="button" class="library-motion" data-book-motion hidden>Pausar animaciones</button>
         </div>
         <div class="library-collections">
-          <h3>Descubre las colecciones</h3>
-          <p>Recorre las mitologías, los ensayos y los librojuegos de Silenos. La selección de portadas cambia con cada visita.</p>
-          <a class="text-link" href="./biblioteca/">Ver todas las colecciones</a>
+          <div>
+            <h3>Descubre las colecciones</h3>
+            <p>Recorre las mitologías, los ensayos y los librojuegos de Silenos. La selección de portadas cambia con cada visita.</p>
+            <a class="text-link" href="./biblioteca/">Ver todas las colecciones</a>
+          </div>
+          <button type="button" class="button library-refresh" aria-controls="book-track" data-book-refresh hidden>Ver otros 9 libros</button>
+          <span class="library-status" role="status" data-book-status></span>
         </div>
         <div class="shelf" data-shelf>
           <ul class="book-track" id="book-track" tabindex="0" aria-label="Selección de portadas" data-reveal>
