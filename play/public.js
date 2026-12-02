@@ -70,7 +70,7 @@ function renderPlay() {
       if (!entries.length) return '';
       const first = entries.slice(0, 12);
       const remaining = entries.slice(12);
-      return `<section class="play-artist-section"><h2>${title}</h2>
+      return `<section class="play-artist-section" data-music-queue><h2>${title}</h2>
         <div class="play-grid">${first.map(card).join('')}</div>
         ${remaining.length ? `<details class="play-artist-more">
           <summary>Ver ${remaining.length} más</summary>
@@ -185,7 +185,7 @@ function renderPlay() {
         ${[['todo', 'Todo mezclado'], ...categories].map(([key, text]) =>
           `<button type="button" data-music-action="${key}" aria-pressed="${musicBrowse.filter === key}">${text}</button>`).join('')}
       </nav>
-      <section class="play-music-grid" aria-label="Selección musical">${showSpotlight ? musicCard(spotlight, true) : ''}
+      <section class="play-music-grid" aria-label="Selección musical" data-music-queue>${showSpotlight ? musicCard(spotlight, true) : ''}
         ${entries.slice(0, musicBrowse.limit).map(entry => musicCard(entry)).join('')}</section>
       ${!entries.length ? '<p>No hay contenido para este filtro.</p>' : ''}
       ${entries.length > musicBrowse.limit ? '<button type="button" class="play-music-more" data-music-action="mas">Ver más</button>' : ''}
@@ -245,7 +245,7 @@ function renderPlay() {
     const sections = [
       shelf('Series para empezar', randomWorks(series), 'series/'),
       shelf('Personajes, sagas y artistas', randomWorks(publishedHubs), 'colecciones/'),
-      musicEntries.length ? `<section class="play-shelf"><div class="play-shelf-title"><h2>Álbumes y singles</h2>${link('albumes/', 'Ver todo →')}</div>
+      musicEntries.length ? `<section class="play-shelf" data-music-queue><div class="play-shelf-title"><h2>Álbumes y singles</h2>${link('albumes/', 'Ver todo →')}</div>
       <div class="play-grid play-work-grid">${randomHomeOrder(musicEntries, entry => entry.key).map(entry => entry.html).join('')}</div></section>` : '',
       shorts.length ? `<section class="play-shelf"><div class="play-shelf-title"><h2>Shorts</h2>${link('shorts/', 'Ver todos →')}</div>
       <div class="play-grid">${shorts.map(card).join('')}</div></section>` : ''
@@ -297,9 +297,9 @@ function renderPlay() {
         ${page.episodes?.length ? `<a class="play-action" href="${url(page.episodes[0].path)}">Ver primer capítulo →</a>` : ''}</div>
       </div>`}
       ${page.episodes ? shelf('Capítulos', page.episodes) : ''}
-      ${page.type === 'musica' ? (page.fullAlbum && page.items.length === 1
+      ${page.type === 'musica' ? `<section data-music-queue>${page.fullAlbum && page.items.length === 1
         ? `<h2>Escuchar el lanzamiento completo</h2>${itemButton(page.items[0], false)}`
-        : `<h2>Pistas</h2><ol class="play-tracks">${page.items.map(item => `<li>${itemButton(item, false)}</li>`).join('')}</ol>`) : ''}
+        : `<h2>Pistas</h2><ol class="play-tracks">${page.items.map(item => `<li>${itemButton(item, false)}</li>`).join('')}</ol>`}</section>` : ''}
       ${shelf('Series', related.filter(item => item.type === 'serie'))}
       ${page.type === 'artista' ? artistCatalog(page) : shelf('Álbumes', related.filter(item => item.type === 'musica'))}
       ${page.type !== 'artista' && page.related && !related.length ? '<p>Todavía no hay obras publicadas.</p>' : ''}

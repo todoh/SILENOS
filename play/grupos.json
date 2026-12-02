@@ -154,5 +154,12 @@
     "slug": "sabor-anejo-mixtape-pt-i",
     "cover": "L8wXyvVJyJY",
     "fullAlbum": true
+  },
+  {
+    "name": "El Motrileño",
+    "type": "musica",
+    "slug": "el-motrileno",
+    "cover": "NbLuI7xv6Qg",
+    "description": "Álbum de Malder the Monk. Incluye «Estatus de Mayestis», adelanto con Nile Silog."
   }
 ]

@@ -270,3 +270,24 @@
 @media (prefers-reduced-motion: reduce) {
   .play-music-art img { transition: none; }
 }
+.play-queue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  padding: .3rem;
+  background: #19191c;
+  color: #eee;
+  font-variant-numeric: tabular-nums;
+}
+.play-queue button {
+  min-width: 44px;
+  min-height: 36px;
+  border: 0;
+  border-radius: .35rem;
+  background: #302d34;
+  color: #fff;
+}
+.play-queue button:hover:not(:disabled) { background: #58313b; }
+.play-queue button:disabled { opacity: .35; cursor: default; }
+#player-overlay.minimized:has(.play-queue) #player .player-controls { top: 56px; }

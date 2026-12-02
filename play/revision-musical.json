@@ -93,7 +93,7 @@
       "lanzamientos": [
         "The Hashishian Files Vol. 1: confirmar orden y si faltan pistas.",
         "Escuela Sin Educación EP: completar la lista y los enlaces.",
-        "El Motrileño: confirmar si es un lanzamiento y qué pistas contiene. «Estatus de Mayestis» se anuncia como adelanto y «El motrileño» figura como pista."
+        "El Motrileño: confirmar el orden oficial y si hay pistas adicionales. Se incorporaron cinco pistas de la captura y el adelanto con Nile Silog."
       ]
     },
     {
@@ -110,6 +110,20 @@
     }
   ],
   "maquetas": [
+    {
+      "artista": "malder-the-monk",
+      "titulo": "El Motrileño",
+      "slug": "el-motrileno",
+      "orden": "Adelanto primero, seguido de las cinco pistas en el orden de la captura.",
+      "pistasIdentificadas": [
+        "wPRmnshoE50",
+        "RkYaf6QPKVs",
+        "COkWEZoeJWg",
+        "rTZFr9IhHNU",
+        "NbLuI7xv6Qg",
+        "JP04xvA_a3g"
+      ]
+    },
     {
       "artista": "nile-silog",
       "titulo": "New World Order",

@@ -31,7 +31,52 @@ function descriptionHTML(text){
   }
   return result+esc((text||'').slice(last));
 }
-function embed(id,autoplay=false){return `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0${autoplay?'&autoplay=1&playsinline=1':''}" title="Reproductor de YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`} function player(i){let v=data[i];if(!v)return;document.querySelector('#playerbody').innerHTML=`<div class="playerframe">${embed(v.id,true)}</div><div class="player-details"><h2>${esc(v.title)}</h2><p>${descriptionHTML(v.description)}</p></div>`;document.querySelector('.playerframe iframe').style.cssText='width:100%;height:100%;border:0';document.querySelector('#player-overlay').hidden=false;setPlayerMinimized(false);document.querySelectorAll('.feedframe').forEach(f=>f.innerHTML='')}
+function embed(id,autoplay=false){return `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0${autoplay?'&autoplay=1&playsinline=1':''}" title="Reproductor de YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`}
+
+let musicQueue = [];
+let musicPosition = -1;
+
+function playSelection(trigger) {
+  const item = data[Number(trigger.dataset.play)];
+  if (!item) return;
+  const scope = trigger.closest('[data-music-queue]');
+  const candidates = scope
+    ? Array.from(scope.querySelectorAll('[data-play]'), button => data[Number(button.dataset.play)])
+    : data;
+  musicQueue = item.type === 'musica'
+    ? [...new Map(candidates.filter(track => track?.type === 'musica').map(track => [track.id, track])).values()]
+    : [];
+  musicPosition = musicQueue.findIndex(track => track.id === item.id);
+  player(item);
+  setPlayerMinimized(false);
+}
+
+function player(item) {
+  const hasQueue = musicPosition >= 0 && musicQueue.length > 1;
+  const body = document.querySelector('#playerbody');
+  body.innerHTML = `${hasQueue ? `<div class="play-queue" role="group" aria-label="Cambiar de pista">
+    <button type="button" data-track-step="-1" aria-label="Pista anterior" title="Pista anterior" ${musicPosition === 0 ? 'disabled' : ''}>⏮</button>
+    <span aria-live="polite">${musicPosition + 1} / ${musicQueue.length}</span>
+    <button type="button" data-track-step="1" aria-label="Pista siguiente" title="Pista siguiente" ${musicPosition === musicQueue.length - 1 ? 'disabled' : ''}>⏭</button>
+  </div>` : ''}<div class="playerframe">${embed(item.id,true)}</div><div class="player-details"><h2>${esc(item.title)}</h2><p>${descriptionHTML(item.description)}</p></div>`;
+  body.querySelector('iframe').style.cssText = 'width:100%;height:100%;border:0';
+  document.querySelector('#player-overlay').hidden = false;
+  document.querySelectorAll('.feedframe').forEach(frame => frame.innerHTML = '');
+}
+
+document.querySelector('#playerbody').addEventListener('click', event => {
+  const control = event.target.closest('[data-track-step]');
+  if (!control) return;
+  const position = musicPosition + Number(control.dataset.trackStep);
+  const item = musicQueue[position];
+  if (!item) return;
+  musicPosition = position;
+  player(item);
+  const body = event.currentTarget;
+  const sameDirection = body.querySelector(`[data-track-step="${control.dataset.trackStep}"]:enabled`);
+  (sameDirection || body.querySelector('[data-track-step]:enabled'))?.focus({ preventScroll: true });
+});
+
 function renderEditor(){let v=data[editing]||{id:'',title:'',type:'video',collection:'',description:''};content.innerHTML=`<div class="pagehead"><div class="eyebrow">TU ESPACIO CREATIVO</div><h1>Editor de contenido <span style="color:var(--lime)">✳</span></h1><p>Añade vídeos y organízalos en colecciones.</p></div><div class="editorgrid"><form class="panel" id="form"><h2>${editing<0?'Añadir contenido':'Editar contenido'}</h2><label>Enlace de YouTube o ID</label><input name="url" required value="${esc(v.id)}" placeholder="https://youtube.com/watch?v=..."><label>Título</label><input name="title" required value="${esc(v.title)}" placeholder="Nombre del vídeo"><label>Tipo de contenido</label><select name="type">${['video','short','serie','musica'].map(t=>`<option value="${t}" ${t===v.type?'selected':''}>${typeName(t)}</option>`).join('')}</select><label>Colección o serie</label><input name="collection" list="collections" value="${esc(v.collection)}" placeholder="Ej. Arandela colocada"><datalist id="collections">${[...new Set(data.map(x=>x.collection).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist><label>Descripción</label><textarea name="description">${esc(v.description)}</textarea><div class="actions"><button class="btn primary">Guardar contenido</button><button class="btn" type="button" id="cancel">Limpiar</button></div><p class="help">Los cambios se guardan en el catálogo compartido en cuanto pulsas Guardar y aparecen en Silenos Play automáticamente.</p></form><div class="panel"><h2>Tu catálogo <span style="color:var(--lime)">${data.length}</span></h2><input id="editsearch" placeholder="Buscar por título o colección"><div class="actions"><button class="btn" id="export">↓ Exportar JSON</button><button class="btn" id="import">↑ Importar JSON</button><input class="hidden" type="file" id="file" accept="application/json"></div><p class="help">Importar sustituye el catálogo actual. Exporta una copia antes si quieres conservarlo.</p><div class="editorlist" id="editorlist"></div></div></div>`;editList('');document.querySelector('#form').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target),raw=f.get('url').trim(),m=raw.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/)||raw.match(/^([\w-]{11})$/);if(!m){alert('Introduce un enlace o ID válido de YouTube.');return}let item={id:m[1],title:f.get('title').trim(),type:f.get('type'),collection:f.get('collection').trim(),description:f.get('description').trim()};if(editing<0)data.unshift(item);else data[editing]=item;try{await save();editing=-1;render()}catch(err){alert('No se pudo guardar. Comprueba que el servidor está funcionando.');await loadCatalog()}};document.querySelector('#cancel').onclick=()=>{editing=-1;render()};document.querySelector('#editsearch').oninput=e=>editList(e.target.value);document.querySelector('#export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='silenos-catalogo.json';a.click();URL.revokeObjectURL(a.href)};document.querySelector('#import').onclick=()=>document.querySelector('#file').click();document.querySelector('#file').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d)||!d.every(v=>v&&/^[\w-]{11}$/.test(v.id)&&typeof v.title==='string'&&['video','short','serie','musica'].includes(v.type)))throw Error();if(confirm('¿Sustituir el catálogo actual por el archivo importado?')){data=d;await save();render()}}catch{alert('El archivo no contiene un catálogo válido.')}}}
 function editList(q){document.querySelector('#editorlist').innerHTML=data.map((v,i)=>({v,i})).filter(({v})=>(v.title+' '+v.collection).toLowerCase().includes(q.toLowerCase())).slice(0,100).map(({v,i})=>`<div class="edititem"><span>${esc(v.title)} <small>· ${typeName(v.type)}</small></span><button data-edit="${i}">Editar</button><button data-delete="${i}" aria-label="Eliminar ${esc(v.title)}">×</button></div>`).join('')+'<p class="help">Se muestran hasta 100 resultados. Usa el buscador para encontrar más.</p>'}
 document.addEventListener('click',async e=>{
@@ -46,7 +91,7 @@ document.addEventListener('click',async e=>{
     frame.querySelector('iframe').focus();
     return;
   }
-  let p=e.target.closest('[data-play]');if(p){player(+p.dataset.play);return}let ed=e.target.closest('[data-edit]');if(ed){editing=+ed.dataset.edit;render();window.scrollTo(0,0);return}let del=e.target.closest('[data-delete]');if(del&&confirm('¿Eliminar este contenido?')){data.splice(+del.dataset.delete,1);try{await save();render()}catch(err){alert('No se pudo guardar. Comprueba que el servidor está funcionando.');await loadCatalog();render()}}});document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();document.querySelector('#search').focus()}if(e.key==='Enter'&&e.target.matches('[data-play]:not(button)'))player(+e.target.dataset.play)});document.querySelector('#search').oninput=e=>{query=e.target.value;if(view==='editor')return;render()};function setPlayerMinimized(minimized){let overlay=document.querySelector('#player-overlay'),player=document.querySelector('#player');overlay.classList.toggle('minimized',minimized);player.setAttribute('aria-modal',String(!minimized));document.querySelector('#player-minimize').hidden=minimized;document.querySelector('#player-expand').hidden=!minimized}
+  let p=e.target.closest('[data-play]');if(p){playSelection(p);return}let ed=e.target.closest('[data-edit]');if(ed){editing=+ed.dataset.edit;render();window.scrollTo(0,0);return}let del=e.target.closest('[data-delete]');if(del&&confirm('¿Eliminar este contenido?')){data.splice(+del.dataset.delete,1);try{await save();render()}catch(err){alert('No se pudo guardar. Comprueba que el servidor está funcionando.');await loadCatalog();render()}}});document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();document.querySelector('#search').focus()}if(e.key==='Enter'&&e.target.matches('[data-play]:not(button)'))playSelection(e.target)});document.querySelector('#search').oninput=e=>{query=e.target.value;if(view==='editor')return;render()};function setPlayerMinimized(minimized){let overlay=document.querySelector('#player-overlay'),player=document.querySelector('#player');overlay.classList.toggle('minimized',minimized);player.setAttribute('aria-modal',String(!minimized));document.querySelector('#player-minimize').hidden=minimized;document.querySelector('#player-expand').hidden=!minimized}
 function closePlayer(){document.querySelector('#player-overlay').hidden=true;document.querySelector('#playerbody').innerHTML='';if(view==='shorts'&&feedObserver&&!document.hidden){feedObserver.disconnect();document.querySelectorAll('.feeditem').forEach(e=>feedObserver.observe(e))}}
 document.querySelector('.close').onclick=closePlayer;document.querySelector('#player-minimize').onclick=()=>setPlayerMinimized(true);document.querySelector('#player-expand').onclick=()=>setPlayerMinimized(false);document.querySelector('#player-overlay').addEventListener('click',e=>{if(e.target===e.currentTarget&&!e.currentTarget.classList.contains('minimized'))setPlayerMinimized(true)});document.addEventListener('keydown',e=>{let overlay=document.querySelector('#player-overlay');if(e.key==='Escape'&&!overlay.hidden&&!overlay.classList.contains('minimized')){e.preventDefault();setPlayerMinimized(true)}});async function loadCatalog(){async function read(url){const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw Error('Sin conexión');const value=await response.json();if(!Array.isArray(value))throw Error('Datos no válidos');return value}try{const values=await Promise.all([read('/api/catalogo'),read('/api/grupos')]);[data,groups]=values}catch{const values=await Promise.all([read('/play/catalogo.json'),read('/play/grupos.json')]);[data,groups]=values}}
 document.addEventListener('visibilitychange',()=>{if(view!=='shorts'||!feedObserver)return;if(document.hidden)document.querySelectorAll('.feedframe').forEach(f=>f.innerHTML='');else{feedObserver.disconnect();document.querySelectorAll('.feeditem').forEach(e=>feedObserver.observe(e))}});
