@@ -50,45 +50,111 @@ selectSlide(0);
 slideStack.setAttribute("aria-live", "polite");
 slideControls.hidden = false;
 
-const bookVideos = [...document.querySelectorAll("[data-book-videos] video")];
-const bookMotion = document.querySelector("[data-book-motion]");
-const visibleBookVideos = new Set();
-let bookMotionEnabled = !reducedMotion.matches;
+function setupVideoMotion(videos, control) {
+  const visibleVideos = new Set();
+  let motionEnabled = !reducedMotion.matches;
 
-function syncBookMotion() {
-  bookMotion.textContent = bookMotionEnabled ? "Pausar animaciones" : "Reproducir animaciones";
-  bookVideos.forEach(video => {
-    if (bookMotionEnabled && visibleBookVideos.has(video) && !document.hidden) {
-      video.play().catch(() => {});
-    } else {
-      video.pause();
-    }
+  function syncMotion() {
+    control.textContent = motionEnabled ? "Pausar animaciones" : "Reproducir animaciones";
+    videos.forEach(video => {
+      if (motionEnabled && visibleVideos.has(video) && !document.hidden) {
+        if (video.dataset.src && !video.hasAttribute("src")) video.src = video.dataset.src;
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    });
+  }
+
+  if ("IntersectionObserver" in window) {
+    const visibilityThreshold = 0.25;
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(({ target, intersectionRatio }) => {
+        if (intersectionRatio >= visibilityThreshold) visibleVideos.add(target);
+        else visibleVideos.delete(target);
+      });
+      syncMotion();
+    }, { threshold: visibilityThreshold });
+    videos.forEach(video => observer.observe(video));
+  } else {
+    videos.forEach(video => visibleVideos.add(video));
+  }
+
+  control.addEventListener("click", () => {
+    motionEnabled = !motionEnabled;
+    syncMotion();
+  });
+  reducedMotion.addEventListener("change", event => {
+    motionEnabled = !event.matches;
+    syncMotion();
+  });
+  document.addEventListener("visibilitychange", syncMotion);
+  syncMotion();
+  control.hidden = false;
+}
+
+setupVideoMotion(document.querySelectorAll("[data-book-videos] video"), document.querySelector("[data-book-motion]"));
+const characterCarousel = document.querySelector("[data-character-carousel]");
+const characterPanels = [...characterCarousel.querySelectorAll("[data-character-panel]")];
+const characterButtons = [...characterCarousel.querySelectorAll("[data-character-select]")];
+const characterArt = characterPanels.map(panel => panel.querySelector("img"));
+const characterStills = characterArt.map(image => image.getAttribute("src"));
+let currentCharacter = 0;
+let animateCharacter = !reducedMotion.matches;
+let characterVisible = !("IntersectionObserver" in window);
+
+function showCharacter(index) {
+  currentCharacter = (index + characterPanels.length) % characterPanels.length;
+  characterPanels.forEach((panel, position) => {
+    const active = position === currentCharacter;
+    panel.hidden = !active;
+    characterButtons[position].setAttribute("aria-pressed", String(active));
+    const image = characterArt[position];
+    const source = active && animateCharacter && characterVisible && !document.hidden
+      ? image.dataset.animation : characterStills[position];
+    if (image.getAttribute("src") !== source) image.src = source;
   });
 }
 
-if ("IntersectionObserver" in window) {
-  const bookVideoObserver = new IntersectionObserver(entries => {
-    entries.forEach(({ target, isIntersecting }) => {
-      if (isIntersecting) visibleBookVideos.add(target);
-      else visibleBookVideos.delete(target);
-    });
-    syncBookMotion();
-  }, { threshold: 0.25 });
-  bookVideos.forEach(video => bookVideoObserver.observe(video));
-} else {
-  bookVideos.forEach(video => visibleBookVideos.add(video));
-}
-bookMotion.addEventListener("click", () => {
-  bookMotionEnabled = !bookMotionEnabled;
-  syncBookMotion();
+characterButtons.forEach((button, index) => button.addEventListener("click", () => showCharacter(index)));
+characterCarousel.querySelectorAll("[data-character-step]").forEach(button => {
+  button.addEventListener("click", () => showCharacter(currentCharacter + Number(button.dataset.characterStep)));
+});
+characterCarousel.addEventListener("keydown", event => {
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+  event.preventDefault();
+  showCharacter(currentCharacter + (event.key === "ArrowRight" ? 1 : -1));
+  characterButtons[currentCharacter].focus();
+});
+const characterStage = characterCarousel.querySelector(".character-stage");
+let characterTouch;
+characterStage.addEventListener("pointerdown", event => {
+  if (event.pointerType === "touch" && event.isPrimary) {
+    characterTouch = { x: event.clientX, y: event.clientY };
+    characterStage.setPointerCapture(event.pointerId);
+  }
+});
+characterStage.addEventListener("pointercancel", () => { characterTouch = undefined; });
+characterStage.addEventListener("pointerup", event => {
+  if (!characterTouch || !event.isPrimary) return;
+  const x = event.clientX - characterTouch.x;
+  const y = event.clientY - characterTouch.y;
+  characterTouch = undefined;
+  if (Math.abs(x) > 40 && Math.abs(x) > 1.4 * Math.abs(y)) showCharacter(currentCharacter + (x < 0 ? 1 : -1));
 });
 reducedMotion.addEventListener("change", event => {
-  bookMotionEnabled = !event.matches;
-  syncBookMotion();
+  animateCharacter = !event.matches;
+  showCharacter(currentCharacter);
 });
-document.addEventListener("visibilitychange", syncBookMotion);
-syncBookMotion();
-bookMotion.hidden = false;
+document.addEventListener("visibilitychange", () => showCharacter(currentCharacter));
+if ("IntersectionObserver" in window) {
+  new IntersectionObserver(([entry]) => {
+    characterVisible = entry.isIntersecting;
+    showCharacter(currentCharacter);
+  }).observe(characterStage);
+}
+characterCarousel.querySelector("[data-character-controls]").hidden = false;
+showCharacter(0);
 
 const shelf = document.querySelector("[data-shelf]");
 const bookTrack = shelf.querySelector(".book-track");
@@ -222,56 +288,6 @@ bookTrack.addEventListener("scroll", syncShelf, { passive: true });
 window.addEventListener("resize", syncShelf);
 syncShelf();
 shelfControls.hidden = false;
-
-const characterVideos = [...document.querySelectorAll("[data-video]")];
-const arandela = characterVideos[0];
-let motionChosen = false;
-
-function playCharacter(video) {
-  characterVideos.forEach(other => {
-    if (other !== video) other.pause();
-  });
-  if (!video.hasAttribute("src")) video.src = `./portada-medios/gif-${video.dataset.video}.mp4`;
-  video.play().catch(() => {
-    // The poster stays available when browser playback is disabled.
-  });
-}
-
-characterVideos.forEach(video => {
-  const button = video.nextElementSibling;
-  const playLabel = button.getAttribute("aria-label");
-  const pauseLabel = playLabel.replace("Reproducir", "Pausar");
-
-  function syncMotionButton() {
-    const playing = !video.paused;
-    button.classList.toggle("is-playing", playing);
-    button.setAttribute("aria-label", playing ? pauseLabel : playLabel);
-  }
-
-  button.addEventListener("click", () => {
-    motionChosen = true;
-    if (video.paused) playCharacter(video);
-    else video.pause();
-  });
-  video.addEventListener("play", syncMotionButton);
-  video.addEventListener("pause", syncMotionButton);
-  video.addEventListener("error", syncMotionButton);
-  syncMotionButton();
-  button.hidden = false;
-});
-
-if ("IntersectionObserver" in window) {
-  const motionObserver = new IntersectionObserver(entries => {
-    entries.forEach(({ target, intersectionRatio }) => {
-      if (intersectionRatio < .6) target.pause();
-      else if (target === arandela && !motionChosen && !reducedMotion.matches) playCharacter(arandela);
-    });
-  }, { threshold: .6 });
-  characterVideos.forEach(video => motionObserver.observe(video));
-}
-reducedMotion.addEventListener("change", event => {
-  if (event.matches) characterVideos.forEach(video => video.pause());
-});
 
 const masthead = document.querySelector(".masthead");
 const exploreLink = document.querySelector("[data-explore]");
