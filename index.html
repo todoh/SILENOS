@@ -19,9 +19,9 @@
   <meta name="twitter:title" content="SILENOS">
   <meta name="twitter:description" content="Historias, libros y herramientas para crear.">
   <meta name="twitter:image" content="https://www.silenos.es/portada.png">
-  <link rel="stylesheet" href="./portada.css?v=13">
-  <script src="./portada-catalogo.js?v=1" defer></script>
-  <script src="./portada.js?v=14" defer></script>
+  <link rel="stylesheet" href="./portada.css?v=16">
+  <script src="./portada-catalogo.js?v=2" defer></script>
+  <script src="./portada.js?v=17" defer></script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-0KWWBWB4MS"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -142,43 +142,86 @@
             <h3>El universo de Arandela</h3>
             <a class="text-link" href="https://www.silenos.es/arandelacolocada/">Explorar Arandela Colocada</a>
           </div>
-          <ul class="character-grid" aria-label="Personajes y nave de Arandela Colocada" data-reveal>
-            <li class="character">
-              <div class="character-media">
-                <video muted loop playsinline preload="none" poster="./portada-medios/gif-arandelacolocada.webp" aria-hidden="true" data-video="arandelacolocada"></video>
-                <button class="motion-button" type="button" aria-label="Reproducir la animación de Arandela" hidden></button>
+          <div class="character-carousel" data-character-carousel>
+            <div class="character-stage" id="character-stage" aria-live="polite">
+            <article class="character-panel" data-character-panel="arandelacolocada" aria-labelledby="character-arandelacolocada">
+              <div class="character-media"><img class="character-art" src="./portada-medios/personaje-arandelacolocada.webp" data-animation="./portada-medios/personaje-arandelacolocada.anim.webp" alt=""></div>
+              <div class="character-profile">
+                <h4 id="character-arandelacolocada">Arandela</h4>
+                <p class="character-role">Capitana de la BlacJ y alcaldesa de Maddna City</p>
+                <p class="character-summary">Gobierna Maddna City desde órbita. Con chatarra espacial, pilotaje acrobático y retranca andaluza, siempre encuentra una salida.</p>
+                <dl class="character-stats">
+                  <div><dt>Ingeniería de desguace</dt><dd><meter min="0" max="5" value="5" aria-label="Ingeniería de desguace">5 de 5</meter><span>5/5</span></dd></div>
+                  <div><dt>Pilotaje extremo</dt><dd><meter min="0" max="5" value="5" aria-label="Pilotaje extremo">5 de 5</meter><span>5/5</span></dd></div>
+                  <div><dt>Sigilo e infiltración</dt><dd><meter min="0" max="5" value="4" aria-label="Sigilo e infiltración">4 de 5</meter><span>4/5</span></dd></div>
+                </dl>
               </div>
-              <p>Arandela <small>Alcaldesa de Maddna City</small></p>
-            </li>
-            <li class="character">
-              <div class="character-media">
-                <video muted loop playsinline preload="none" poster="./portada-medios/gif-chupitopo.webp" aria-hidden="true" data-video="chupitopo"></video>
-                <button class="motion-button" type="button" aria-label="Reproducir la animación de Chupitopo" hidden></button>
+            </article>
+            <article class="character-panel" data-character-panel="chupitopo" aria-labelledby="character-chupitopo" hidden>
+              <div class="character-media"><img class="character-art" src="./portada-medios/personaje-chupitopo.webp" data-animation="./portada-medios/personaje-chupitopo.anim.webp" alt=""></div>
+              <div class="character-profile">
+                <h4 id="character-chupitopo">Chupitopo</h4>
+                <p class="character-role">Compañero simbiótico</p>
+                <p class="character-summary">Viaja en el hombro de Arandela. Sus cuatro ojos vigilan en todas direcciones y, si se sobresalta, su cuerpo gelatinoso despide chispas violetas.</p>
+                <dl class="character-stats">
+                  <div><dt>Percepción 360°</dt><dd><meter min="0" max="5" value="5" aria-label="Percepción 360°">5 de 5</meter><span>5/5</span></dd></div>
+                  <div><dt>Bioluminiscencia</dt><dd><meter min="0" max="5" value="5" aria-label="Bioluminiscencia">5 de 5</meter><span>5/5</span></dd></div>
+                  <div><dt>Descarga estática</dt><dd><meter min="0" max="5" value="4" aria-label="Descarga estática">4 de 5</meter><span>4/5</span></dd></div>
+                </dl>
               </div>
-              <p>Chupitopo <small>Criatura cósmica</small></p>
-            </li>
-            <li class="character">
-              <div class="character-media">
-                <video muted loop playsinline preload="none" poster="./portada-medios/gif-lazarillo.webp" aria-hidden="true" data-video="lazarillo"></video>
-                <button class="motion-button" type="button" aria-label="Reproducir la animación de Lazarillo" hidden></button>
+            </article>
+            <article class="character-panel" data-character-panel="lazarillo" aria-labelledby="character-lazarillo" hidden>
+              <div class="character-media"><img class="character-art" src="./portada-medios/personaje-lazarillo.webp" data-animation="./portada-medios/personaje-lazarillo.anim.webp" alt=""></div>
+              <div class="character-profile">
+                <h4 id="character-lazarillo">Lazarillo</h4>
+                <p class="character-role">Inteligencia artificial de la BlacJ</p>
+                <p class="character-summary">Este dron esférico es la mano derecha digital de Arandela. Traza rutas hiperespaciales y protege los sistemas de la tripulación.</p>
+                <dl class="character-stats">
+                  <div><dt>Procesamiento cuántico</dt><dd><meter min="0" max="5" value="5" aria-label="Procesamiento cuántico">5 de 5</meter><span>5/5</span></dd></div>
+                  <div><dt>Guerra electrónica</dt><dd><meter min="0" max="5" value="5" aria-label="Guerra electrónica">5 de 5</meter><span>5/5</span></dd></div>
+                  <div><dt>Autonomía</dt><dd><meter min="0" max="5" value="4" aria-label="Autonomía">4 de 5</meter><span>4/5</span></dd></div>
+                </dl>
               </div>
-              <p>Lazarillo <small>IA de la tripulación</small></p>
-            </li>
-            <li class="character">
-              <div class="character-media">
-                <video muted loop playsinline preload="none" poster="./portada-medios/gif-mao.webp" aria-hidden="true" data-video="mao"></video>
-                <button class="motion-button" type="button" aria-label="Reproducir la animación de Mao" hidden></button>
+            </article>
+            <article class="character-panel" data-character-panel="mao" aria-labelledby="character-mao" hidden>
+              <div class="character-media"><img class="character-art" src="./portada-medios/personaje-mao.webp" data-animation="./portada-medios/personaje-mao.anim.webp" alt=""></div>
+              <div class="character-profile">
+                <h4 id="character-mao">Mao</h4>
+                <p class="character-role">Copiloto robótico</p>
+                <p class="character-summary">En la cabina usa sus propulsores para rescates en gravedad cero. En el estudio, este perro robot ayuda a Arandela con las mezclas analógicas.</p>
+                <dl class="character-stats">
+                  <div><dt>Rescate aéreo</dt><dd><meter min="0" max="5" value="5" aria-label="Rescate aéreo">5 de 5</meter><span>5/5</span></dd></div>
+                  <div><dt>Fidelidad y valentía</dt><dd><meter min="0" max="5" value="5" aria-label="Fidelidad y valentía">5 de 5</meter><span>5/5</span></dd></div>
+                  <div><dt>Oído musical</dt><dd><meter min="0" max="5" value="4" aria-label="Oído musical">4 de 5</meter><span>4/5</span></dd></div>
+                </dl>
               </div>
-              <p>Mao <small>Ciberperro</small></p>
-            </li>
-            <li class="character">
-              <div class="character-media">
-                <video muted loop playsinline preload="none" poster="./portada-medios/gif-bananonave.webp" aria-hidden="true" data-video="bananonave"></video>
-                <button class="motion-button" type="button" aria-label="Reproducir la animación de Bananonave BlacJ" hidden></button>
+            </article>
+            <article class="character-panel" data-character-panel="bananonave" aria-labelledby="character-bananonave" hidden>
+              <div class="character-media"><img class="character-art" src="./portada-medios/personaje-bananonave.webp" data-animation="./portada-medios/personaje-bananonave.anim.webp" alt=""></div>
+              <div class="character-profile">
+                <h4 id="character-bananonave">Bananonave BlacJ</h4>
+                <p class="character-role">Hogar y sede de gobierno orbital</p>
+                <p class="character-summary">Bajo el casco amarillo remachado hay un taller, un motor de curvatura modificado y proyectores holográficos para gobernar desde la órbita.</p>
+                <dl class="character-stats">
+                  <div><dt>Motor de curvatura</dt><dd><meter min="0" max="5" value="5" aria-label="Motor de curvatura">5 de 5</meter><span>5/5</span></dd></div>
+                  <div><dt>Versatilidad todoterreno</dt><dd><meter min="0" max="5" value="5" aria-label="Versatilidad todoterreno">5 de 5</meter><span>5/5</span></dd></div>
+                  <div><dt>Resistencia</dt><dd><meter min="0" max="5" value="4" aria-label="Resistencia">4 de 5</meter><span>4/5</span></dd></div>
+                </dl>
               </div>
-              <p>Bananonave BlacJ <small>Sede de gobierno orbital</small></p>
-            </li>
-          </ul>
+            </article>
+            </div>
+            <div class="character-controls" data-character-controls hidden>
+              <button type="button" class="character-arrow" data-character-step="-1" aria-label="Anterior">←</button>
+              <div class="character-select" role="group" aria-label="Elegir personaje o nave">
+                <button type="button" data-character-select="0" aria-pressed="true">Arandela</button>
+                <button type="button" data-character-select="1" aria-pressed="false">Chupitopo</button>
+                <button type="button" data-character-select="2" aria-pressed="false">Lazarillo</button>
+                <button type="button" data-character-select="3" aria-pressed="false">Mao</button>
+                <button type="button" data-character-select="4" aria-pressed="false">Bananonave BlacJ</button>
+              </div>
+              <button type="button" class="character-arrow" data-character-step="1" aria-label="Siguiente">→</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -197,12 +240,6 @@
         </div>
         <div class="library-videos" data-book-videos>
           <ul class="library-video-grid" aria-label="Portadas animadas">
-            <li>
-              <a href="./biblioteca/shamash-el-ojo-de-la-justicia/">
-                <video src="./portada-medios/libro-shamash.mp4" poster="./portada-medios/libro-shamash.webp" preload="none" muted loop playsinline aria-hidden="true"></video>
-                <span>Shamash</span>
-              </a>
-            </li>
             <li>
               <a href="./biblioteca/ishtar-la-estrella-y-el-abismo/">
                 <video src="./portada-medios/libro-ishtar.mp4" poster="./portada-medios/libro-ishtar.webp" preload="none" muted loop playsinline aria-hidden="true"></video>
@@ -228,27 +265,39 @@
               </a>
             </li>
             <li>
-              <a href="./biblioteca/ki-la-matriz-inmortal-un-viaje-desde-el-origen-sumerio-hasta-el-ocultismo-estela/">
-                <video src="./portada-medios/libro-ki.mp4" poster="./portada-medios/libro-ki.webp" preload="none" muted loop playsinline aria-hidden="true"></video>
-                <span>Ki</span>
-              </a>
-            </li>
-            <li>
               <a href="./biblioteca/nanna-el-tejedor-del-tiempo-y-la-sabiduria-lunar-mesopotamia-no-10/">
                 <video src="./portada-medios/libro-nanna.mp4" poster="./portada-medios/libro-nanna.webp" preload="none" muted loop playsinline aria-hidden="true"></video>
                 <span>Nanna</span>
               </a>
             </li>
             <li>
-              <a href="./biblioteca/enki-arquitecto-de-la-consciencia-y-senor-de-las-aguas-profundas-mesopotamia-no/">
-                <video src="./portada-medios/libro-enki.mp4" poster="./portada-medios/libro-enki.webp" preload="none" muted loop playsinline aria-hidden="true"></video>
-                <span>Enki</span>
-              </a>
-            </li>
-            <li>
               <a href="./biblioteca/anu-el-arquitecto-del-cosmos-sus-cultos-ancestrales-y-la-sombra-de-su-legado-mod/">
                 <video src="./portada-medios/libro-anu.mp4" poster="./portada-medios/libro-anu.webp" preload="none" muted loop playsinline aria-hidden="true"></video>
                 <span>Anu</span>
+              </a>
+            </li>
+            <li>
+              <a href="./biblioteca/el-paradigma-de-iron-mountain-anatomia-del-engano-y-control-global/">
+                <video src="./portada-medios/libro-iron-mountain.mp4" poster="./portada-medios/libro-iron-mountain.webp" preload="none" muted loop playsinline aria-hidden="true"></video>
+                <span>El paradigma de Iron Mountain</span>
+              </a>
+            </li>
+            <li>
+              <a href="./biblioteca/el-arquitecto-de-realidades-ocultismo-literario/">
+                <video src="./portada-medios/libro-arquitecto-de-realidades.mp4" poster="./portada-medios/libro-arquitecto-de-realidades.webp" preload="none" muted loop playsinline aria-hidden="true"></video>
+                <span>El arquitecto de realidades</span>
+              </a>
+            </li>
+            <li>
+              <a href="./biblioteca/la-jaula-invisible-manual-de-resistencia-frente-a-la-ingenieria-de-control/">
+                <video src="./portada-medios/libro-jaula-invisible.mp4" poster="./portada-medios/libro-jaula-invisible.webp" preload="none" muted loop playsinline aria-hidden="true"></video>
+                <span>La jaula invisible</span>
+              </a>
+            </li>
+            <li>
+              <a href="./biblioteca/novus-ordo-seclorum-memoria-de-carne-y-testigos-de-silicio/">
+                <video src="./portada-medios/libro-novus-ordo-seclorum.mp4" poster="./portada-medios/libro-novus-ordo-seclorum.webp" preload="none" muted loop playsinline aria-hidden="true"></video>
+                <span>Novus Ordo Seclorum</span>
               </a>
             </li>
           </ul>
