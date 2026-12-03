@@ -1,0 +1,60 @@
+.dev-work {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;align-items:start}
+.dev-form,.dev-panel,.dev-guide {min-width:0;padding:clamp(.85rem,2vw,1.35rem);border:1px solid var(--line,#8894a566);border-radius:1rem;background:var(--card,transparent)}
+.dev-form h2,.dev-panel h2,.dev-guide h2 {margin-top:0;font-size:1.2rem}
+.dev-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem}
+.dev-field {min-width:0}
+.dev-field[hidden] {display:none}
+.dev-field label,.dev-preview label {display:block;font-weight:650;margin-bottom:.3rem}
+.dev-field input,.dev-field select,.dev-field textarea,.dev-output,.dev-preview select {width:100%;max-width:100%;min-width:0;padding:.6rem;border:1px solid var(--line,#8894a588);background:var(--bg,Canvas);color:var(--text,CanvasText);border-radius:.5rem;font:inherit}
+.dev-field input[type=file] {font-size:.84rem;padding:.25rem;display:block}
+.dev-field .dev-upload {margin:.3rem 0 .15rem;font-size:.81rem;font-weight:500}
+.dev-wide {grid-column:1/-1}
+.dev-field textarea,.dev-output,.dev-diff pre,.dev-marked,.dev-tree code {font: .85rem/1.5 ui-monospace,Consolas,monospace;tab-size:2}
+.dev-field textarea,.dev-output {resize:vertical;display:block}
+.dev-output {min-height:12rem;margin:.75rem 0}
+.dev-actions {display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.85rem}
+.dev-button {border:1px solid var(--line,#8894a588);border-radius:.55rem;background:var(--bg,Canvas);color:var(--text,CanvasText);padding:.5rem .72rem;font:inherit;font-weight:650;cursor:pointer;text-align:left;overflow-wrap:anywhere;max-width:100%}
+.dev-button:hover {border-color:var(--primary,#4579ed)}
+.dev-button:disabled {opacity:.55;cursor:progress}
+.dev-primary {background:var(--primary,#2759cd);border-color:transparent;color:#fff}
+.dev-status {min-height:1.6em;margin:.55rem 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.dev-note {margin:.35rem 0 .75rem;overflow-wrap:anywhere}
+.dev-scroll {overflow:auto;width:100%}
+.dev-scroll table {border-collapse:collapse;width:100%;font-size:.9rem}
+.dev-scroll th,.dev-scroll td {padding:.4rem;border:1px solid var(--line,#8894a588);overflow-wrap:anywhere;text-align:left}
+.dev-guide {margin-top:1.1rem}
+.dev-guide ul {display:flex;gap:.5rem 1.6rem;flex-wrap:wrap}
+.dev-tree {padding-left:.65rem;border-left:1px solid var(--line,#8894a588);margin:.35rem 0}
+.dev-leaf {display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap;margin:.35rem 0;overflow-wrap:anywhere}
+.dev-leaf button,.dev-path {font-family:ui-monospace,monospace;font-size:.75rem;padding:.28rem .4rem}
+.dev-result details summary {cursor:pointer;font-weight:650;margin:.35rem 0}
+.dev-diff {margin:.5rem 0;min-width:0}
+.dev-diff pre,.dev-marked {margin:0;overflow:auto;max-height:21rem;border:1px solid var(--line,#8894a588);border-radius:.4rem;padding:.4rem}
+.dev-parallel,.dev-diff-labels {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.35rem}
+.dev-diff-labels {grid-column:1/-1}
+.dev-diff span {display:block;min-width:max-content;white-space:pre}
+.dev-removed {background:#fee2e2;color:#53171b}
+.dev-added {background:#dcf7e6;color:#123e2b}
+.dev-removed mark {background:#f7aaa9;color:#53171b}
+.dev-added mark {background:#9ee5bc;color:#123e2b}
+.dev-marked mark {background:#ffdf80;color:#382905}
+.dev-preview {padding:.5rem 0}
+.dev-preview h3 {margin:.2rem 0 .5rem}
+.dev-preview label {margin:.6rem 0}
+.dev-preview select {display:block;margin:.25rem 0}
+.dev-preview iframe {width:100%;height:17rem;background:white;border:1px solid var(--line,#8894a588);border-radius:.55rem}
+.dev-preview iframe[hidden] {display:none}
+.dev-share,.dev-swatch {border:1px solid var(--line,#8894a588);border-radius:.7rem;padding:.8rem;margin:.55rem 0;overflow-wrap:anywhere}
+.dev-share p {margin:.35rem 0}
+.dev-form,.dev-panel,.dev-guide {background:var(--surface)}
+.dev-field input,.dev-field select,.dev-field textarea,.dev-output,.dev-preview select,.dev-button:not(.dev-primary) {background:var(--page)}
+.dev-button:hover {border-color:var(--focus)}
+.cards .card h3 {font-size:1.125rem;margin:0}
+@media(max-width:850px) {.dev-work {grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px) {
+  .bar-inner {flex-wrap:wrap}
+  .bar-inner .brand-section {letter-spacing:.035em}
+  .bar-inner .theme {font-size:.875rem}
+}
+@media(max-width:460px) {.dev-fields {grid-template-columns:minmax(0,1fr)}}
+

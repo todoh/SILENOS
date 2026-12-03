@@ -2,12 +2,14 @@
 <html lang="es" data-category="seguridad">
 <head>
   <meta charset="utf-8">
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7136138379132657" crossorigin="anonymous"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Calcula hashes y trabaja con cifrado y codificaciones.">
-  <title>Criptografía y seguridad · SILENOS</title>
+  <title>Criptografía y seguridad | SILENOS</title>
+  <meta name="description" content="Comprueba archivos, protege datos, revisa certificados y verifica el origen del software con 25 herramientas.">
+  <link rel="canonical" href="https://www.silenos.es/herramientas/seguridad/">
   <link rel="stylesheet" href="../comun/estilos.css?v=20261128-ads">
-  <script src="../comun/catalogo.js?v=geo-1" defer></script>
+  <link rel="stylesheet" href="seguridad.css?v=seguridad-1">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7136138379132657" crossorigin="anonymous"></script>
+  <script src="../comun/catalogo.js?v=seguridad-1" defer></script>
   <script src="../comun/interfaz.js?v=20261128-google-cmp" defer></script>
 </head>
 <body>
@@ -17,13 +19,59 @@
     <div class="intro">
       <a class="parent" href="../">Todas las categorías</a>
       <h1>Criptografía y seguridad</h1>
-      <p>Calcula hashes y trabaja con cifrado y codificaciones.</p>
+      <p>Comprueba archivos, protege datos, revisa certificados y verifica el origen del software con 25 herramientas.</p>
     </div>
     <div class="layout">
-      <section id="listado" aria-label="Herramientas de la categoría">
-        <div class="empty"><h2>Próximamente</h2><p>Las herramientas de esta categoría estarán disponibles próximamente.</p><a href="../">Volver al catálogo</a></div>
+      <section aria-labelledby="grupo-1">
+        <h2 id="grupo-1">Integridad y autenticidad</h2>
+        <ul class="cards">
+          <li><a class="card" href="./hash-archivos/"><h3>Calculadora SHA-256, SHA-512 y BLAKE3</h3><p>Calcula y compara hashes de texto o archivos por bloques.</p></a></li>
+          <li><a class="card" href="./manifiesto-sha256/"><h3>Verificar carpetas con SHA256SUMS</h3><p>Comprueba un manifiesto y detecta archivos ausentes, adicionales o modificados.</p></a></li>
+          <li><a class="card" href="./hmac/"><h3>Generador y verificador HMAC-SHA-256 y SHA-512</h3><p>Calcula HMAC de texto o archivos con claves UTF-8, HEX o Base64.</p></a></li>
+          <li><a class="card" href="./verificar-firma/"><h3>Verificador de firmas Ed25519 y ECDSA</h3><p>Comprueba una firma separada y muestra la huella de la clave pública.</p></a></li>
+          <li><a class="card" href="./pruebas-merkle/"><h3>Generador y verificador de pruebas Merkle</h3><p>Genera una raíz SHA-256 y comprueba la inclusión de una entrada.</p></a></li>
+        </ul>
       </section>
-      <aside id="publicidad" aria-label="Publicidad" hidden></aside>
+      <section aria-labelledby="grupo-2">
+        <h2 id="grupo-2">Cifrado y contraseñas</h2>
+        <ul class="cards">
+          <li><a class="card" href="./cifrar-age/"><h3>Cifrar y descifrar archivos age</h3><p>Cifra para varios destinatarios o con una frase de paso. Importa archivos binarios y ASCII de age.</p></a></li>
+          <li><a class="card" href="./openpgp/"><h3>Cifrado y verificación de firmas OpenPGP</h3><p>Cifra y descifra mensajes o archivos, inspecciona claves y comprueba firmas separadas.</p></a></li>
+          <li><a class="card" href="./argon2id/"><h3>Generador y calibrador Argon2id y PHC</h3><p>Genera y verifica hashes PHC y mide el coste en tu dispositivo.</p></a></li>
+          <li><a class="card" href="./generar-contrasenas/"><h3>Generador de contraseñas y frases de paso</h3><p>Genera contraseñas aleatorias y frases con listas de palabras en español o inglés.</p></a></li>
+          <li><a class="card" href="./ml-kem/"><h3>Laboratorio poscuántico ML-KEM</h3><p>Prueba encapsulación, desencapsulación y cifrado autenticado en tres conjuntos de parámetros.</p></a></li>
+        </ul>
+      </section>
+      <section aria-labelledby="grupo-3">
+        <h2 id="grupo-3">Identidad y credenciales</h2>
+        <ul class="cards">
+          <li><a class="card" href="./verificar-jwt/"><h3>Verificar firma JWT con JWKS</h3><p>Comprueba firma, algoritmo, caducidad, emisor y audiencia con claves públicas.</p></a></li>
+          <li><a class="card" href="./comparar-jwks/"><h3>Comparador JWKS y rotación de claves</h3><p>Calcula huellas JWK, identifica altas y bajas y detecta identificadores repetidos.</p></a></li>
+          <li><a class="card" href="./inspector-webauthn/"><h3>Inspector WebAuthn y passkeys</h3><p>Analiza registros y autenticaciones y comprueba challenge, origen, RP ID y firma con evidencia disponible.</p></a></li>
+          <li><a class="card" href="./comprobar-totp/"><h3>Comprobador TOTP y QR para 2FA</h3><p>Comprueba un código contra una semilla Base32, una URI otpauth o un QR.</p></a></li>
+          <li><a class="card" href="./auditar-secretos/"><h3>Auditor y redactor de secretos en archivos</h3><p>Detecta posibles credenciales y prepara copias redactadas para revisar antes de compartir.</p></a></li>
+        </ul>
+      </section>
+      <section aria-labelledby="grupo-4">
+        <h2 id="grupo-4">Certificados, TLS y SSH</h2>
+        <ul class="cards">
+          <li><a class="card" href="./inspector-x509/"><h3>Inspector de certificados X.509 PEM y DER</h3><p>Lee fecha de caducidad, SAN, usos de clave, algoritmos y huellas SHA-256.</p></a></li>
+          <li><a class="card" href="./validar-cadena-tls/"><h3>Validador offline de cadenas TLS</h3><p>Comprueba la cadena aportada, las firmas, el nombre del servidor y una CRL opcional.</p></a></li>
+          <li><a class="card" href="./validar-csr/"><h3>Verificar CSR y coincidencia con certificado</h3><p>Comprueba la firma PKCS#10 y compara su clave pública y SAN con el certificado emitido.</p></a></li>
+          <li><a class="card" href="./certificate-transparency/"><h3>Verificador de Certificate Transparency</h3><p>Comprueba pruebas Merkle y firmas SCT v1 para entradas X.509 compatibles.</p></a></li>
+          <li><a class="card" href="./auditar-ssh/"><h3>Auditor de claves públicas SSH</h3><p>Compara authorized_keys y known_hosts, calcula huellas y detecta duplicados.</p></a></li>
+        </ul>
+      </section>
+      <section aria-labelledby="grupo-5">
+        <h2 id="grupo-5">Cadena de suministro y seguridad web</h2>
+        <ul class="cards">
+          <li><a class="card" href="./verificar-sigstore/"><h3>Verificador offline de firmas Sigstore y Cosign</h3><p>Comprueba la firma de un artefacto con su bundle y la evidencia aportada.</p></a></li>
+          <li><a class="card" href="./verificar-slsa/"><h3>Verificar procedencia SLSA e in-toto</h3><p>Comprueba firmas DSSE, digest del artefacto y requisitos del proceso de compilación.</p></a></li>
+          <li><a class="card" href="./comparar-sbom/"><h3>Comparar SBOM CycloneDX y SPDX</h3><p>Detecta altas, bajas y versiones de paquetes entre dos inventarios JSON.</p></a></li>
+          <li><a class="card" href="./integridad-sri/"><h3>Generar y verificar Subresource Integrity SRI</h3><p>Calcula atributos integrity con SHA-256, SHA-384 y SHA-512 para scripts y hojas de estilos.</p></a></li>
+          <li><a class="card" href="./auditar-csp/"><h3>Auditor de CSP, cookies y cabeceras HTTP</h3><p>Revisa políticas aplicadas y Report-Only y simula si una URL de recurso quedaría permitida.</p></a></li>
+        </ul>
+      </section>
     </div>
   </main>
 </body>

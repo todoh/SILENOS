@@ -1,0 +1,5 @@
+@import url("../seguridad/seguridad.css");
+.fin-source {color:var(--muted);font-size:.95rem}
+.sec-shell {height:clamp(39rem,78vh,54rem)}
+@media(max-width:600px) {.sec-shell {height:50rem}}
+

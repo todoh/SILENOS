@@ -1,0 +1,4 @@
+@import url("../seguridad/seguridad.css");
+.sec-shell {height:clamp(40rem,80vh,54rem)}
+@media(max-width:600px) {.sec-shell {height:50rem}}
+

@@ -1,0 +1,13 @@
+.sec-shell {display:block;width:100%;height:clamp(34rem,76vh,49rem);border:1px solid var(--line);border-radius:1rem;background:var(--surface)}
+.sec-standalone {margin:.3rem 0 1rem}
+.sec-guide {border-top:1px solid var(--line);margin-top:1.5rem;padding-top:1rem}
+.sec-guide h2 {font-size:1.15rem}
+.sec-guide ul {display:flex;gap:.45rem 1.65rem;flex-wrap:wrap}
+.cards .card h3 {font-size:1.125rem;margin:0}
+@media(max-width:600px) {
+  .bar-inner {flex-wrap:wrap}
+  .bar-inner .brand-section {letter-spacing:.035em}
+  .bar-inner .theme {font-size:.875rem}
+  .sec-shell {height:48rem}
+}
+

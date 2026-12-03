@@ -1,0 +1,12 @@
+{
+  "name": "finanzas",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "decimal.js": "^10.6.0",
+    "esbuild": "^0.28.2",
+    "pdf-lib": "^1.17.1"
+  }
+}

@@ -1,0 +1,28 @@
+@import url("../seguridad/editor.css");
+#tool {grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)}
+.fin-metrics {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:.75rem 0}
+.fin-metrics div {min-width:0;padding:.6rem .65rem;background:var(--page);border:1px solid var(--border);border-radius:.5rem}
+.fin-metrics dt {font-size:.82rem;color:var(--muted)}
+.fin-metrics dd {margin:.12rem 0 0;font-weight:720;font-size:clamp(.95rem,2vw,1.24rem);overflow-wrap:anywhere}
+.fin-notes {margin:.6rem 0;padding-left:1.2rem;color:var(--muted);font-size:.87rem}
+.fin-notes li+li {margin-top:.25rem}
+.fin-table {margin-top:1rem}
+.fin-table h3,.fin-chart figcaption {margin:0 0 .45rem;font-size:1rem;font-weight:680}
+.fin-scroll {overflow:auto;width:100%;max-height:24rem;border:1px solid var(--border);border-radius:.5rem}
+table {border-collapse:collapse;min-width:100%;font-size:.83rem}
+th,td {padding:.37rem .48rem;text-align:left;border-bottom:1px solid var(--border);min-width:5.25rem;overflow-wrap:anywhere}
+th {position:sticky;top:0;background:var(--surface);z-index:1}
+td {max-width:22rem}
+tr:last-child td {border-bottom:0}
+.table-actions {align-items:center;margin-top:.4rem}
+.fin-chart {margin:1rem 0 0;padding:.65rem .5rem .3rem;border:1px solid var(--border);border-radius:.5rem}
+.fin-chart canvas {width:100%;height:180px;display:block}
+.chart-key {display:flex;gap:.45rem 1rem;flex-wrap:wrap;list-style:none;padding:0;margin:.1rem 0 .2rem;font-size:.81rem}
+.chart-key li:before {content:"";display:inline-block;width:.75em;height:.75em;border-radius:50%;background:var(--series);margin-right:.35rem}
+.hint {display:block;margin:.2rem 0;color:var(--muted);font-size:.78rem}
+.file-actions {margin-top:.18rem}
+.file-actions .upload-label {font-size:.82rem;margin-top:.3rem}
+.file-actions button {margin-top:.3rem;min-height:31px;font-size:.76rem}
+@media(max-width:850px) {#tool {grid-template-columns:minmax(0,1fr)}}
+@media(max-width:350px) {.fin-metrics {grid-template-columns:minmax(0,1fr)}}
+

@@ -1,0 +1,4 @@
+Bundled license information:
+
+he/src/he.mjs:
+  /*! https://mths.be/he by @mathias | MIT license */

@@ -1,0 +1,18 @@
+Bundled license information:
+
+html-minifier-terser/dist/htmlminifier.esm.bundle.js:
+  /*!
+   * The buffer module from node.js, for the browser.
+   *
+   * @author   Feross Aboukhadijeh <feross@feross.org> <http://feross.org>
+   * @license  MIT
+   */
+  /*! https://mths.be/punycode v1.4.1 by @mathias */
+
+html-minifier-terser/dist/htmlminifier.esm.bundle.js:
+  /*!
+   * HTML Parser By John Resig (ejohn.org)
+   * Modified by Juriy "kangax" Zaytsev
+   * Original code by Erik Arvidsson, Mozilla Public License
+   * http://erik.eae.net/simplehtmlparser/simplehtmlparser.js
+   */

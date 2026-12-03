@@ -1,0 +1,20 @@
+{
+  "name": "seguridad",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@noble/post-quantum": "^0.7.1",
+    "@peculiar/x509": "^3.1.0",
+    "@scure/bip39": "^2.4.0",
+    "age-encryption": "^0.3.1",
+    "cbor-x": "^1.6.9",
+    "esbuild": "^0.28.2",
+    "hash-wasm": "^4.13.0",
+    "jose": "^6.2.19",
+    "jsqr": "^1.4.0",
+    "openpgp": "^6.3.3",
+    "reflect-metadata": "^0.2.2"
+  }
+}
