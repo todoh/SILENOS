@@ -1,0 +1,120 @@
+{
+  "rules": {
+    "eceaSalas": {
+      "$codigo": {
+        ".read": "auth != null && data.child('vence').val() > now && (data.child('anfitrion/uid').val() === auth.uid || data.child('invitado/uid').val() === auth.uid)",
+        ".write": "auth != null && $codigo.matches(/^[a-f0-9]{20}$/) && ((!data.exists() && newData.child('anfitrion/uid').val() === auth.uid && !newData.child('invitado').exists() && !newData.child('senales').exists() && newData.child('vence').isNumber() && newData.child('vence').val() > now && newData.child('vence').val() <= now + 7260000) || (!newData.exists() && data.child('anfitrion/uid').val() === auth.uid))",
+        ".validate": "newData.hasChildren(['anfitrion', 'vence'])",
+        "anfitrion": {
+          ".validate": "newData.hasChildren(['uid', 'nombre'])",
+          "uid": {
+            ".validate": "newData.isString() && newData.val() === auth.uid"
+          },
+          "nombre": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24"
+          },
+          "$otro": {
+            ".validate": false
+          }
+        },
+        "vence": {
+          ".validate": "newData.isNumber()"
+        },
+        "invitado": {
+          ".write": "auth != null && data.parent().child('vence').val() > now && auth.uid !== data.parent().child('anfitrion/uid').val() && ((!data.exists() && newData.child('uid').val() === auth.uid) || (!newData.exists() && data.child('uid').val() === auth.uid))",
+          ".validate": "newData.hasChildren(['uid', 'nombre'])",
+          "uid": {
+            ".validate": "newData.isString() && newData.val() === auth.uid"
+          },
+          "nombre": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24"
+          },
+          "$otro": {
+            ".validate": false
+          }
+        },
+        "senales": {
+          "$emisor": {
+            "$mensaje": {
+              ".write": "auth != null && !data.exists() && newData.exists() && data.parent().parent().parent().child('vence').val() > now && (($emisor === '0' && data.parent().parent().parent().child('anfitrion/uid').val() === auth.uid) || ($emisor === '1' && data.parent().parent().parent().child('invitado/uid').val() === auth.uid))",
+              ".validate": "(newData.hasChild('descripcion') && !newData.hasChild('candidato')) || (newData.hasChild('candidato') && !newData.hasChild('descripcion'))",
+              "descripcion": {
+                ".validate": "newData.hasChildren(['type', 'sdp'])",
+                "type": {
+                  ".validate": "newData.val() === 'offer' || newData.val() === 'answer'"
+                },
+                "sdp": {
+                  ".validate": "newData.isString() && newData.val().length <= 16000"
+                },
+                "$otro": {
+                  ".validate": false
+                }
+              },
+              "candidato": {
+                ".validate": "newData.hasChild('candidate')",
+                "candidate": {
+                  ".validate": "newData.isString() && newData.val().length <= 2048"
+                },
+                "sdpMid": {
+                  ".validate": "newData.isString() && newData.val().length <= 32"
+                },
+                "sdpMLineIndex": {
+                  ".validate": "newData.isNumber()"
+                },
+                "usernameFragment": {
+                  ".validate": "newData.isString() && newData.val().length <= 256"
+                },
+                "$otro": {
+                  ".validate": false
+                }
+              },
+              "$otro": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "$otro": {
+          ".validate": false
+        }
+      }
+    },
+    "eceaVestibulo": {
+      "jugadores": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.hasChild('nombre')",
+          "nombre": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24"
+          },
+          "$otro": {
+            ".validate": false
+          }
+        }
+      },
+      "retos": {
+        "$destino": {
+          ".read": "auth != null && auth.uid === $destino",
+          "$origen": {
+            ".read": "auth != null && auth.uid === $origen",
+            ".write": "auth != null && $origen !== $destino && ((auth.uid === $origen && !newData.exists()) || (auth.uid === $origen && (!data.exists() || data.child('vence').val() <= now) && newData.child('estado').val() === 'pendiente' && !newData.child('codigo').exists() && newData.child('vence').val() > now && newData.child('vence').val() <= now + 45000 && root.child('eceaVestibulo/jugadores').child($destino).exists() && root.child('eceaVestibulo/jugadores').child($origen).exists()) || (data.child('vence').val() > now && newData.child('vence').val() === data.child('vence').val() && ((auth.uid === $destino && data.child('estado').val() === 'pendiente' && (newData.child('estado').val() === 'aceptado' || newData.child('estado').val() === 'rechazado') && !newData.child('codigo').exists()) || (auth.uid === $origen && data.child('estado').val() === 'aceptado' && newData.child('estado').val() === 'listo' && root.child('eceaSalas').child(newData.child('codigo').val()).child('anfitrion/uid').val() === auth.uid))))",
+            ".validate": "newData.hasChildren(['estado', 'vence'])",
+            "estado": {
+              ".validate": "newData.val() === 'pendiente' || newData.val() === 'aceptado' || newData.val() === 'rechazado' || newData.val() === 'listo'"
+            },
+            "vence": {
+              ".validate": "newData.isNumber()"
+            },
+            "codigo": {
+              ".validate": "newData.isString() && newData.val().matches(/^[a-f0-9]{20}$/)"
+            },
+            "$otro": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    }
+  }
+}

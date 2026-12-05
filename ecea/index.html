@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>El Centro es Arriba</title>
+  <link rel="stylesheet" href="estilo.css">
+  <script defer src="cartas.js"></script>
+  <script defer src="motor.js"></script>
+  <script defer src="online.js"></script>
+  <script defer src="juego.js"></script>
+</head>
+<body>
+  <section id="inicio" class="pantalla-menu">
+    <div class="menu-contenido">
+      <p class="menu-subtitulo">Juego de cartas</p>
+      <h1>El Centro es Arriba</h1>
+      <nav class="menu-opciones" aria-label="Menú principal">
+        <button id="empezar">Jugar</button>
+        <button id="abrir-online" class="secundario">Multijugador</button>
+        <button id="ver-reglas" class="secundario">Reglas</button>
+        <button id="ver-cartas" class="secundario">Ver cartas</button>
+        <button id="abrir-configuracion" class="secundario">Configuración</button>
+      </nav>
+    </div>
+  </section>
+  <section id="perfil" class="pantalla-menu" hidden>
+    <div class="menu-contenido">
+      <h1 id="titulo-perfil">¿Cómo te llamas?</h1>
+      <form id="form-perfil" class="online-form">
+        <label>Tu nombre <input id="nombre-perfil" maxlength="24" required autocomplete="nickname"></label>
+        <button type="submit">Guardar nombre</button>
+        <button id="cancelar-perfil" type="button" class="secundario" hidden>Volver</button>
+      </form>
+    </div>
+  </section>
+  <section id="online" class="pantalla-contenido" hidden>
+    <header class="contenido-cabecera"><h1>Multijugador</h1><button id="salir-online" class="secundario">Volver</button></header>
+    <form id="form-online" class="online-form">
+      <label>Código de sala <input id="codigo-online" maxlength="20" autocomplete="off" spellcheck="false"></label>
+      <div class="controles-cabecera">
+        <button type="submit" value="crear" class="secundario">Crear privada</button>
+        <button type="submit" value="unir" class="secundario">Unirme</button>
+      </div>
+    </form>
+    <p id="online-estado" role="status"></p>
+    <section id="sala-principal" class="online-form" hidden>
+      <h2>Sala principal</h2>
+      <div id="retos-online" aria-label="Retos recibidos"></div>
+      <div id="jugadores-online" aria-label="Jugadores disponibles"></div>
+    </section>
+    <div id="online-invitacion" class="online-form" hidden>
+      <label>Código para compartir <input id="online-codigo-sala" readonly></label>
+      <button id="copiar-sala" class="secundario">Copiar invitación</button>
+    </div>
+  </section>
+  <section id="reglas" class="pantalla-contenido" hidden>
+    <header class="contenido-cabecera"><h1>Reglas</h1><button class="volver secundario">Volver</button></header>
+    <div class="reglas-texto">
+      <h2>Objetivo</h2>
+      <p>Alcanza la casilla 8 antes que el bot. Ambos empezáis en la casilla 0 con tres cartas.</p>
+      <h2>Tu turno</h2>
+      <p>Robas una carta automáticamente al comenzar. Arrastra una carta de tu mano a la mesa para jugarla y resolver su efecto. Después juega el bot.</p>
+      <p>Algunos efectos piden elegir un objetivo o descartar cartas. Sigue las indicaciones que aparecen en la mesa y arrastra las cartas que quieras descartar.</p>
+      <h2>Cartas especiales</h2>
+      <p>El Mago se puede jugar fuera de turno y bloquea el próximo robo de un jugador. Titán puede cancelar un efecto dirigido contra ti cuando tengas la oportunidad de usarlo. También puedes jugarlo en tu turno sin efecto.</p>
+      <p>Si solo tienes cartas de Mago, puedes pasar tu turno. Cuando quedan pocas cartas en el mazo, se vuelven a barajar los descartes.</p>
+    </div>
+  </section>
+  <section id="catalogo" class="pantalla-contenido" hidden>
+    <header class="contenido-cabecera"><h1>Cartas</h1><button class="volver secundario">Volver</button></header>
+    <div id="lista-cartas" class="lista-cartas"></div>
+  </section>
+  <header class="cabecera juego-pantalla" hidden>
+    <h1>El Centro es Arriba</h1>
+    <div class="controles-cabecera"><button id="menu-juego" class="secundario">Menú</button><button id="nueva" class="secundario">Nueva partida</button></div>
+  </header>
+  <main class="juego-pantalla" hidden>
+    <p id="conexion-partida" role="status" hidden></p>
+    <section class="marcador" aria-label="Turno y posiciones">
+      <p class="posicion propia" id="posicion-propia"></p>
+      <p id="estado" aria-live="polite"></p>
+      <p class="posicion rival" id="posicion-rival"></p>
+    </section>
+    <section class="partida" aria-label="Partida">
+      <div class="mesa-cartas">
+        <button id="mazo" class="mazo" type="button" disabled><span>ECEA</span><small id="texto-mazo">Mazo</small></button>
+        <section class="zona-jugador"><span>Cartas jugadas</span><div id="cartas-jugadas" class="cartas-mesa"></div></section>
+      </div>
+      <div class="mandos">
+        <div id="acciones"></div>
+        <section id="baza" class="baza" aria-label="Zona de juego" hidden>
+          <p id="guia-baza">Arrastra una carta aquí</p>
+          <div id="jugada"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+  <div class="zona-mano juego-pantalla" hidden>
+    <p id="aviso" aria-live="polite"></p>
+    <div id="mano" aria-label="Tu mano"></div>
+  </div>
+</body>
+</html>

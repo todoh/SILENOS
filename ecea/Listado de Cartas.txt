@@ -1,0 +1,33 @@
+-4.9 | Muerte | Elige a un jugador, ese jugador pone sus cartas boca abajo y tu descartas 1 de las cartas. Si esa carta vale 0 o menos, avanzas 1 casilla.
+-4 | Perro | El siguiente jugador pierde su turno.
+-3.3 | Ave Fenix | Descarta tu mano y roba 3 cartas.
+-3 | Gato | Roba 2 cartas.
+-2.6 | Caballo de Troya | Elige a un jugador, ese jugador elige 1 de sus cartas y la descarta.
+-2 | Rana de la Suerte | Avanza 2 casillas.
+-1 | Esclavo | Si tienes una carta mayor que 4, puedes mostrarla para avanzar 1 casilla.
+-0.5 | Loco | Elige a un jugador, ambos mostrais 1 de vuestras cartas, la mas alta gana. Ambas cartas son descartadas. El jugador ganador avanza 2 casillas y el perdedor retrocede 1.
+0 | Vagabundo | Compara tu carta mas baja con la carta mas baja de otro jugador, si tu carta es mas baja, avanza 2 casillas.
+0.5 | Filosofo | Elige a un jugador, ambos robais una carta y quereis verla. Si tu carta es mayor que la del otro, roba 1 carta y el otro descarta 1 carta. Si es menor, descartas 1 carta. Si es igual, no pasa nada.
+1 | Nini | Roba 1 carta.
+2 | Influencer | Compara tu carta mas alta con la carta mas alta del jugador que elijas. El ganador avanza 1 casilla, el perdedor retrocede 1 casilla.
+2.1 | Camello | Roba 1 carta, descarta 1 carta. Si muestras una carta de -1 o menor, avanza 1 casilla.
+3 | Trabajador | Avanza 1 casilla.
+3.1 | Artesano | Si estas en la casilla 0, 1, 2 o 3, avanza 2 casillas. Si estas en la 4 o superior, avanza 1.
+4 | Policia | Elige 1 jugador, ese jugador retrocede 1 casilla.
+4.7 | Detective | Elige a un jugador y una carta, si ese jugador tiene esa carta, la muestra y retrocede 2 casillas.
+4.9 | Guardaespaldas | Hasta tu proximo turno, las cartas del resto de jugadores, no te afectan.
+5 | Abogado | Intercambia las cartas con otro jugador.
+5.9 | Banquero | Si la ultima carta jugada es igual o mayor que 7, avanzas 2 casillas.
+6 | Musico | Roba 2 cartas y descarta 2 cartas.
+6.2 | Sacerdote | Elige un jugador, si ese jugador tiene 2 o mas cartas, las ensena al resto de jugadores.
+6.4 | Arlequin | Roba 2 cartas y descarta 1.
+6.7 | Futbolista | Descarta 1 carta para avanzar 2 casillas.
+7 | Capo | Avanzas 1 casilla. Elige un jugador, el jugador elegido retrocede 1 casilla.
+8 | Politico | Un jugador, (puedes ser tu), descarta sus cartas y roba la misma cantidad. Avanzas 1 casilla.
+9 | Sectario | Elige un jugador y mira sus cartas, puedes intercambiar tus cartas por las suyas. Avanzas 1 casilla.
+10 | Titan | Si un jugador usa un efecto contigo, puedes usar esta carta en su turno para cancelar el efecto. (No cuenta como carta jugada en tu turno.)
+10.5 | Astronauta | Avanza 1 casilla. Si estas en la casilla 8 o superior, roba 1 carta.
+11 | Mago | (Puedes jugar esta carta en cualquier momento sin que cuente para tu turno). Elige a un jugador, ese jugador no roba en su proxima fase de robar.
+12 | Arcangel | Avanza 1 casilla. Roba 3 cartas y descarta 2.
+13 | Semidios | Avanza 1 casilla. Repite tu turno.
+13.9 | Ojo que todo lo ve | Avanza 1 casilla. Mira las cartas de todos los jugadores.
