@@ -8,7 +8,11 @@ const host = '127.0.0.1';
 const port = 8765;
 const address = `http://${host}:${port}/`;
 const origin = new URL(address).origin;
-const page = path.join(__dirname, 'silenos-compa.html');
+const assets = new Map([
+  ['/', ['index.html', 'text/html']],
+  ['/avanzado.css', ['avanzado.css', 'text/css']],
+  ['/avanzado.js', ['avanzado.js', 'text/javascript']]
+]);
 const settings = path.join(process.env.LOCALAPPDATA || os.homedir(), 'SilenosCompa', 'search.env');
 
 try {
@@ -148,15 +152,17 @@ const server = http.createServer(async (request, response) => {
       await worldHeadlines(response);
       return;
     }
-    if (request.method !== 'GET' || request.url !== '/') {
+    const asset = assets.get(request.url);
+    if (request.method !== 'GET' || !asset) {
       response.writeHead(404).end();
       return;
     }
-    const html = await readFile(page);
+    const [filename, type] = asset;
+    const body = await readFile(path.join(__dirname, filename));
     response.writeHead(200, {
-      'Content-Type': 'text/html; charset=utf-8',
+      'Content-Type': type + '; charset=utf-8',
       'Cache-Control': 'no-store'
-    }).end(html);
+    }).end(body);
   } catch {
     if (!response.headersSent && !response.destroyed) {
       sendJSON(response, 500, { error: 'El servidor local no pudo completar la solicitud.' });

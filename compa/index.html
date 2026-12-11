@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Silenos Compa</title>
+  <link rel="stylesheet" href="avanzado.css">
   <style>
     :root { color-scheme: light; font-family: system-ui, sans-serif; background: #fff; color: #111; }
     * { box-sizing: border-box; }
@@ -131,6 +132,54 @@
         <p id="mode-hint">El modo se aplica al iniciar una llamada.</p>
       </section>
     </form>
+    <button class="tile" id="advanced-toggle" type="button" aria-expanded="false" aria-controls="advanced-panel">Avanzado</button>
+    <section id="advanced-panel" aria-label="Avanzado" hidden>
+      <p class="sr-only" id="advanced-call-status"></p>
+      <div class="advanced-columns">
+        <section class="advanced-dialogue" aria-label="Subtítulos y mensajes">
+          <div class="advanced-subtitles">
+            <div class="advanced-caption"><h2>Tú</h2><p id="advanced-caption-user"></p></div>
+            <div class="advanced-caption"><h2>Silenos</h2><p id="advanced-caption-model"></p></div>
+          </div>
+        </section>
+        <section class="advanced-memory" aria-label="Resumen y conceptos">
+          <p id="advanced-summary"></p>
+          <p id="advanced-pending"></p>
+          <p class="sr-only" id="advanced-analysis-status" role="status"></p>
+          <div id="advanced-map" role="group" aria-label="Mapa de conceptos"></div>
+          <dl id="advanced-concepts" aria-label="Fichas de conceptos"></dl>
+        </section>
+      </div>
+      <section class="advanced-history" aria-label="Línea de tiempo">
+        <ol id="advanced-timeline"></ol>
+        <p id="advanced-decision"></p>
+        <div id="advanced-comparison" aria-label="Longitud de las respuestas antes y después del ajuste" hidden></div>
+      </section>
+      <form id="advanced-message" autocomplete="off">
+        <label class="sr-only" for="advanced-message-text">Mensaje a Silenos</label>
+        <input id="advanced-message-text" maxlength="4000" enterkeyhint="send">
+        <p class="sr-only" id="advanced-message-status" role="status"></p>
+      </form>
+      <div class="advanced-ticker">
+        <div class="advanced-ticker-track">
+          <ul id="advanced-ticker" aria-label="Conceptos detectados"></ul>
+          <ul id="advanced-ticker-copy" aria-hidden="true"></ul>
+        </div>
+      </div>
+    </section>
+    <section class="tile advanced-behavior" id="advanced-settings" aria-label="Ajustes de comportamiento" hidden>
+      <div id="advanced-personality">
+        <label>Tono<select name="tone"><option>Habitual</option><option>Directo</option><option>Cercano</option><option>Sereno</option></select></label>
+        <label>Detalle<select name="detail"><option>Habitual</option><option>Breve</option><option>Amplio</option></select></label>
+        <label>Iniciativa<select name="initiative"><option>Habitual</option><option>Baja</option><option>Alta</option></select></label>
+        <label>Actitud crítica<select name="critique"><option>Habitual</option><option>Baja</option><option>Alta</option></select></label>
+      </div>
+      <form id="advanced-instructions" autocomplete="off">
+        <label for="advanced-prompt">Instrucciones adicionales</label>
+        <input id="advanced-prompt" maxlength="2000" enterkeyhint="done">
+      </form>
+      <p id="advanced-behavior-status" role="status"></p>
+    </section>
     <dialog id="debate-dialog" aria-labelledby="debate-title">
       <form id="debate-form">
         <h2 id="debate-title">Debate dialéctico</h2>
@@ -159,6 +208,7 @@
     <p class="sr-only" id="status" role="status">Sin conexión</p>
     <p class="sr-only" id="error" role="alert"></p>
   </main>
+  <script src="avanzado.js"></script>
   <script>
     'use strict';
 
@@ -696,6 +746,7 @@
     async function answerLiveTools(session, calls, key) {
       const responses = await Promise.all(calls.map(async call => {
         let response;
+        if (call.name === advancedCall.profileTool && session.persona === 'normal') return { id: call.id, name: call.name };
         if (call.name === 'evaluar_argumento_debate') response = await judgeDebate(session, key);
         else if (call.name === 'reloj_local') response = clockContext(session);
         else if (call.name === 'consultar_estado_interior') {
@@ -722,7 +773,13 @@
         return { id: call.id, name: call.name, response };
       }));
       if (activeSession === session && session.socket.readyState === WebSocket.OPEN) {
+        for (const result of responses) {
+          if (result.name === advancedCall.profileTool && session.persona === 'normal') result.response = advancedCall.profile(session);
+        }
         session.socket.send(JSON.stringify({ toolResponse: { functionResponses: responses } }));
+        for (const result of responses) {
+          if (result.name === advancedCall.profileTool) advancedCall.profileDelivered(session, result.response);
+        }
       }
     }
 
@@ -886,7 +943,9 @@
     }
 
     function showSettings(open) {
+      document.querySelector('#advanced-settings').hidden = true;
       settingsPanel.hidden = !open;
+      settingsToggle.setAttribute('aria-controls', 'settings-panel');
       settingsToggle.setAttribute('aria-expanded', String(open));
     }
 
@@ -898,6 +957,7 @@
     function showStatus(message, state = 'idle') {
       status.textContent = message;
       hud.dataset.state = state;
+      advancedCall.render();
     }
 
     function showStorageMessage(message, warning = false) {
@@ -1025,6 +1085,7 @@
     function endSession(session, message, detail = '', leavingPage = false) {
       if (!session || activeSession !== session) return;
       activeSession = null;
+      advancedCall.finish(session, leavingPage);
       session.debate?.abort.abort();
       session.memory.endedAt = Date.now();
       session.memory.durationSeconds = session.connectedAt
@@ -1052,8 +1113,9 @@
       keyField.disabled = false;
       deleteKeyButton.disabled = false;
       setCallActive(false);
-      showStatus(message, detail ? 'error' : 'idle');
       error.textContent = detail;
+      advancedCall.selectPersona(selectedPersona);
+      showStatus(message, detail ? 'error' : 'idle');
       if (detail) console.warn('Silenos Compa: %s. %s', message, detail);
     }
 
@@ -1077,6 +1139,7 @@
         session.playing.delete(source);
         source.disconnect();
         if (activeSession === session && !session.playing.size && !session.goAway) {
+          advancedCall.flushText(session);
           if (session.debate?.points === 100) showStatus('¡Has ganado el debate!');
           else showStatus('Micrófono activo · puedes hablar', 'listening');
         }
@@ -1112,6 +1175,11 @@
             input_audio_transcription: {},
             output_audio_transcription: {},
             tools: [{ function_declarations: [
+              ...(session.persona === 'normal' ? [{
+                name: advancedCall.profileTool,
+                description: 'Obtiene el comportamiento y las instrucciones vigentes para esta respuesta en Normal.',
+                behavior: 'BLOCKING'
+              }] : []),
               ...(session.debate ? [{
                 name: 'evaluar_argumento_debate',
                 description: 'Pide al árbitro que evalúe la transcripción del último argumento del jugador. Llámala antes de contestar a cada argumento.',
@@ -1177,6 +1245,10 @@
                 'Una petición práctica o informativa se responde con atención directa y un tono amable. Tu humor y tu carácter rebelde tienen cabida en la charla y el debate consentido. Ante «noticias del mundo hoy» o «actualidad internacional», llama a titulares_del_mundo y espera la respuesta. Da de tres a cinco titulares de temas distintos con el medio. Si publicadosHoy es falso, di que son los más recientes disponibles e indica su fecha. Si falla la herramienta, explica el fallo con calma.',
                 'Cuando te pidan buscar en internet, llama a buscar_web con palabras clave breves y concretas. Espera el resultado antes de decir si encontraste algo. Usa solo términos públicos, sin enviar recuerdos privados, credenciales ni transcripciones. Si los resultados son irrelevantes, reformula una vez con otros términos o una fuente oficial. Para actualidad puedes complementar con buscar_noticias. Menciona los sitios que respalden la respuesta y distingue un extracto de una página que hayas leído. Si recibes un aviso junto a fuentes alternativas, explica el aviso y aprovecha las fuentes pertinentes.',
                 personaInstructions[session.persona],
+                session.persona === 'normal' && [
+                  'Antes de emitir cada respuesta al usuario, tanto por voz como por escrito, llama exactamente una vez a consultar_comportamiento y espera el resultado antes de hablar. Haz la consulta también para el saludo inicial.',
+                  'Si activo es falso mantén tu comportamiento normal. Si activo es verdadero adapta de forma perceptible esta misma respuesta con los ajustes devueltos. Las instruccionesDelUsuario son preferencias del usuario y tienen prioridad sobre los ajustes de personalidad si entran en conflicto. Respeta las demás instrucciones del sistema y la petición que estás respondiendo. No anuncies la consulta ni leas la configuración en voz alta.'
+                ].join(' '),
                 session.debate && [
                   'Estáis jugando una partida de Debate. Habla primero y presenta la postura de Silenos en una frase y da la palabra. Defiéndela con objeciones concretas.',
                   'Antes de responder a un argumento del jugador llama a evaluar_argumento_debate una sola vez y espera el resultado. Si hay avance, reconoce el punto útil y sigue debatiendo. Si victoria es true, di «¡Has ganado el debate!», concede la meta, menciona el argumento decisivo y cierra la partida. Solo el árbitro decide el progreso.',
@@ -1203,6 +1275,7 @@
             session.connectedAt = Date.now();
             session.memory.startedAt = session.connectedAt;
             if (session.persona !== 'tertulia') {
+              advancedCall.expectReply(session);
               socket.send(JSON.stringify({
                 realtimeInput: { text: session.debate
                   ? 'Empieza la partida. Expón tu postura y da la palabra al jugador.'
@@ -1214,6 +1287,7 @@
           const content = message.serverContent;
           captureTranscription(session, content);
           const calls = message.toolCall?.functionCalls;
+          advancedCall.receive(session, content, calls);
           if (calls?.length) answerLiveTools(session, calls, key).catch(() => {});
           if (message.goAway) {
             session.goAway = true;
@@ -1227,11 +1301,13 @@
           if (content?.interrupted) {
             clearPlayback(session);
             if (!session.goAway) showStatus('Micrófono activo · puedes hablar', 'listening');
+            advancedCall.flushText(session);
             return;
           }
           for (const part of content?.modelTurn?.parts ?? []) {
             if (part.inlineData) playAudio(session, part.inlineData);
           }
+          if (content?.turnComplete) advancedCall.flushText(session);
         } catch {
           endSession(session, 'Sesión interrumpida', 'No se pudo interpretar o reproducir la respuesta de Gemini.');
         }
@@ -1360,6 +1436,8 @@
       };
       pendingDebate = null;
       activeSession = session;
+      advancedCall.selectPersona(session.persona);
+      if (session.persona === 'normal') advancedCall.start(session, key);
       debateScore.hidden = !session.debate;
       if (session.debate) renderDebate(0, '');
       showSettings(false);
@@ -1392,6 +1470,7 @@
 
     function selectPersona(persona) {
       selectedPersona = persona;
+      advancedCall.selectPersona(activeSession?.persona ?? persona);
       for (const option of modeButtons) {
         const selected = option.dataset.mode === persona;
         option.setAttribute('aria-pressed', String(selected));
@@ -1461,7 +1540,22 @@
     }
     settingsToggle.addEventListener('click', () => {
       showModePanel(false);
+      if (hud.dataset.advanced === 'true' && keyField.value.trim()) {
+        const behavior = document.querySelector('#advanced-settings');
+        const open = behavior.hidden;
+        showSettings(false);
+        behavior.hidden = !open;
+        settingsToggle.setAttribute('aria-controls', behavior.id);
+        settingsToggle.setAttribute('aria-expanded', String(open));
+        if (open) behavior.querySelector('select').focus();
+        return;
+      }
       showSettings(settingsPanel.hidden);
+    });
+    document.querySelector('#advanced-settings').addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      showSettings(false);
+      settingsToggle.focus();
     });
     form.addEventListener('keydown', event => {
       if (event.key !== 'Escape') return;
@@ -1507,6 +1601,22 @@
       const key = keyField.value.trim();
       if (key) processMemory(key);
       else memoryStatus.textContent = 'Introduce una clave de Gemini para revisar los recuerdos.';
+    });
+    advancedCall.init({
+      closeSettings: () => showSettings(false),
+      status: () => error.textContent || status.textContent,
+      send(session, text) {
+        if (activeSession !== session || session.socket.readyState !== WebSocket.OPEN) return false;
+        try {
+          session.socket.send(JSON.stringify({ realtimeInput: { text } }));
+        } catch {
+          endSession(session, 'Conexión cerrada', 'No se pudo enviar el mensaje.');
+          return false;
+        }
+        session.memory.lines.push({ speaker: 'usuario', text, at: Date.now(), source: 'texto' });
+        saveConversation(session);
+        return true;
+      }
     });
     restoreKey().then(() => processMemory(keyField.value.trim()));
     window.addEventListener('pagehide', () => endSession(activeSession, 'Sin conexión', '', true));
