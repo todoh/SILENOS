@@ -14,6 +14,8 @@ const advancedCall = (() => {
   let visible = false;
   let current = null;
   let published = null;
+  const publications = new Map();
+  let persona = 'normal';
   let revision = 0;
   let prompt = '';
   let app;
@@ -31,12 +33,14 @@ const advancedCall = (() => {
   function start(session, key) {
     const state = {
       session, key, enabled: visible, analysis: null, cursor: 0, captions: {},
+      analyses: [], behaviorChanges: [],
       output: '', previousWords: 0, sentProfile: null, acknowledged: 0,
       queue: [], awaitingReply: false, generating: false, lastInput: 0,
       timer: 0, retryAt: 0, failures: 0
     };
     current = state;
     published = state;
+    publications.set(session.persona, state);
     render();
   }
 
@@ -47,9 +51,10 @@ const advancedCall = (() => {
     state.key = leaving ? '' : state.key;
     state.ended = true;
     clearTimeout(state.timer);
+    state.timer = 0;
     clearTimeout(state.sendTimer);
     clearTimeout(state.replyTimer);
-    if (!state.enabled || state.cursor >= state.session.memory.lines.length) state.key = '';
+    if (session.persona === 'humano' || !state.enabled || state.cursor >= state.session.memory.lines.length) state.key = '';
     if (leaving) state.request?.abort();
     else scheduleAnalysis(state);
     render();
@@ -59,9 +64,11 @@ const advancedCall = (() => {
     app.closeSettings();
     visible = open;
     field('toggle').setAttribute('aria-expanded', String(open));
-    field('toggle').textContent = open ? 'Volver a Normal' : 'Avanzado';
+    field('toggle').textContent = open ? (persona === 'humano' ? 'Volver a HUMANO' : 'Volver a Normal') : 'Avanzado';
+    field('download').hidden = !open;
     field('panel').hidden = !open;
     hud.dataset.advanced = String(open);
+    app.showHuman(open && persona === 'humano');
     if (open && current) {
       current.enabled = true;
       scheduleAnalysis(current);
@@ -69,9 +76,12 @@ const advancedCall = (() => {
     render();
   }
 
-  function selectPersona(persona) {
-    field('toggle').hidden = persona !== 'normal';
-    if (persona !== 'normal' && visible) setVisible(false);
+  function selectPersona(next) {
+    if (visible && next !== persona) setVisible(false);
+    persona = next;
+    hud.dataset.advancedPersona = next;
+    published = publications.get(next) ?? null;
+    field('toggle').hidden = next !== 'normal' && next !== 'humano';
   }
 
   function changed() {
@@ -82,6 +92,7 @@ const advancedCall = (() => {
   function init(handlers) {
     app = handlers;
     field('toggle').addEventListener('click', () => setVisible(!visible));
+    field('download').addEventListener('click', downloadConversation);
     options.forEach(control => control.addEventListener('change', changed));
     const updatePrompt = () => {
       const value = field('prompt').value.trim();
@@ -125,7 +136,7 @@ const advancedCall = (() => {
 
   function profileDelivered(session, result) {
     if (current?.session !== session || !result.activo || current.output.trim()) return;
-    current.sentProfile = result.revision;
+    current.sentProfile = result;
     render();
   }
 
@@ -137,27 +148,46 @@ const advancedCall = (() => {
     state.newCaption?.delete(speaker);
   }
 
-  function receive(session, content, calls) {
+  function setSpeaker(session, voice) {
+    if (current?.session !== session) return;
+    current.speaker = voice.label;
+    render();
+  }
+
+  function resolveSpeaker(session, voice) {
+    if (current?.session !== session) return;
+    if (current.interimVoice?.segment === voice.segment) current.interimVoice = voice;
+    render();
+  }
+
+  function receive(session, content, calls, voice) {
     const state = current;
     if (state?.session !== session) return;
     const input = content?.inputTranscription?.text;
     const interim = content?.interimInputTranscription?.text;
     const output = content?.outputTranscription?.text;
-    if (typeof interim === 'string') state.interim = interim.trim();
+    if (typeof interim === 'string') {
+      state.interim = interim.trim();
+      state.interimVoice = voice;
+    }
     if (input?.trim()) state.interim = '';
     if (input?.trim() || interim?.trim()) state.lastInput = Date.now();
     if (calls?.length || content?.modelTurn || output?.trim()) state.generating = true;
-    caption(state, 'usuario', input);
     caption(state, 'Silenos', output);
     if (output?.trim()) state.output += output;
     if (content?.interrupted || content?.turnComplete) {
       if (!content.interrupted && state.output.trim()) {
         const words = state.output.trim().split(/\s+/).length;
-        if (state.sentProfile > state.acknowledged) {
-          state.acknowledged = state.sentProfile;
+        if (state.sentProfile && (state.sentProfile.revision > state.acknowledged || !state.behaviorChanges.length)) {
+          state.acknowledged = state.sentProfile.revision;
           const at = Date.now();
-          state.changeAt = at;
-          if (state.previousWords) state.comparison = { before: state.previousWords, after: words, at };
+          const changed = state.acknowledged > 0;
+          const comparison = changed && state.previousWords ? { before: state.previousWords, after: words, at } : null;
+          state.behaviorChanges.push({ at, profile: state.sentProfile, comparison });
+          if (changed) {
+            state.changeAt = at;
+            if (comparison) state.comparison = comparison;
+          }
         }
         state.previousWords = words;
       }
@@ -191,7 +221,6 @@ const advancedCall = (() => {
     if (!app.send(session, text)) return;
     state.queue.shift();
     expectReply(session);
-    caption(state, 'usuario', '[Texto] ' + text, true);
     state.newCaption ??= new Set();
     state.newCaption.add('usuario');
     scheduleAnalysis(state);
@@ -211,7 +240,7 @@ const advancedCall = (() => {
   }
 
   function scheduleAnalysis(state) {
-    if (!state.enabled || !state.key || state.request || state.timer ||
+    if (state.session.persona === 'humano' || !state.enabled || !state.key || state.request || state.timer ||
         state.cursor >= state.session.memory.lines.length) return;
     const delay = state.ended && state.failures === 0 ? 0 : Math.max(2200, state.retryAt - Date.now());
     state.timer = setTimeout(() => {
@@ -290,6 +319,7 @@ const advancedCall = (() => {
       const result = await response.json();
       const json = (result.candidates?.[0]?.content?.parts ?? []).filter(part => !part.thought).map(part => part.text ?? '').join('');
       state.analysis = normalizeAnalysis(JSON.parse(json), state.analysis, lines, start, end);
+      state.analyses.push({ at: lines[end - 1].at, analysis: state.analysis });
       state.cursor = end;
       state.failures = 0;
       state.retryAt = 0;
@@ -311,11 +341,118 @@ const advancedCall = (() => {
     return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
   }
 
+  function conversationText(state) {
+    const { memory } = state.session;
+    const at = value => '[' + time(value, memory.startedAt) + ']';
+    const stamp = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium', timeStyle: 'medium', timeZone: memory.zone });
+    const report = [
+      'SILENOS COMPA · CHARLA',
+      'Inicio: ' + stamp.format(memory.startedAt),
+      memory.endedAt ? 'Fin: ' + stamp.format(memory.endedAt) : 'Descarga en directo: ' + stamp.format(Date.now()),
+      '',
+      'TRANSCRIPCIÓN COMPLETA',
+      ''
+    ];
+    const turns = [];
+    for (const line of memory.lines) {
+      const last = turns.at(-1);
+      if (last && last.speaker === line.speaker && last.voice === line.voice &&
+          line.source !== 'texto' && last.source !== 'texto' && line.at - last.lastAt < 1600) {
+        last.text += line.text;
+        last.lastAt = line.at;
+      } else {
+        turns.push({ ...line, lastAt: line.at });
+      }
+    }
+    for (const line of turns) {
+      const speaker = line.voice || (line.speaker === 'usuario' ? 'Tú' : line.speaker);
+      report.push(at(line.at) + ' ' + speaker + (line.source === 'texto' ? ' (texto)' : '') + ': ' + line.text.trim());
+    }
+    if (!state.ended && state.interim) {
+      report.push((state.interimVoice?.name || 'Tú') + ' (subtítulo provisional): ' + state.interim);
+    }
+    if (state.queue.length) report.push('', 'MENSAJES PENDIENTES DE ENVÍO', ...state.queue);
+
+    const timeline = new Map();
+    const snapshots = [];
+    let previous;
+    for (const { at: timestamp, analysis } of state.analyses) {
+      const { hitos, ...snapshot } = analysis;
+      for (const item of hitos) {
+        timeline.set(JSON.stringify([item.linea, item.tipo, item.titulo]), {
+          at: item.at, text: (item.tipo === 'decision' ? 'Decisión: ' : '') + item.titulo
+        });
+      }
+      const signature = JSON.stringify(snapshot);
+      if (signature !== previous) snapshots.push({ at: timestamp, ...snapshot });
+      previous = signature;
+    }
+    for (const change of state.behaviorChanges) {
+      if (change.profile.revision > 0) timeline.set('ajuste-' + change.profile.revision, { at: change.at, text: 'Cambio de comportamiento' });
+    }
+    if (timeline.size) {
+      report.push('', 'LÍNEA DE TIEMPO COMPLETA', '');
+      for (const item of [...timeline.values()].sort((a, b) => a.at - b.at)) report.push(at(item.at) + ' ' + item.text);
+    }
+    if (snapshots.length) {
+      report.push('', 'RESÚMENES, CONCEPTOS Y DECISIONES', '');
+      for (const snapshot of snapshots.reverse()) {
+        report.push(at(snapshot.at) + (snapshot === snapshots[0] ? ' Último análisis' : ' Análisis anterior'));
+        if (snapshot.resumen) report.push('Resumen: ' + snapshot.resumen);
+        if (snapshot.pendiente) report.push('Pendiente: ' + snapshot.pendiente);
+        if (snapshot.decision) report.push('Decisión: ' + snapshot.decision);
+        const names = new Map(snapshot.conceptos.map(item => [item.id, item.nombre]));
+        if (names.has(snapshot.activo)) report.push('Concepto principal: ' + names.get(snapshot.activo));
+        if (snapshot.conceptos.length) {
+          report.push('Conceptos:');
+          for (const item of snapshot.conceptos) report.push('  - ' + item.nombre + (item.resumen ? ': ' + item.resumen : ''));
+        }
+        if (snapshot.relaciones.length) {
+          report.push('Relaciones:');
+          for (const link of snapshot.relaciones) report.push('  - ' + names.get(link.origen) + ' → ' + link.etiqueta + ' → ' + names.get(link.destino));
+        }
+        report.push('');
+      }
+    }
+    if (state.behaviorChanges.length) {
+      report.push('', 'COMPORTAMIENTO Y COMPARACIONES', '');
+      for (const { at: timestamp, profile, comparison } of state.behaviorChanges) {
+        report.push(at(timestamp) + ' ' + (profile.revision ? 'Ajustes en uso' : 'Comportamiento inicial'));
+        report.push(...(profile.ajustes.length ? profile.ajustes : ['Ajustes habituales']));
+        if (profile.instruccionesDelUsuario) report.push('Instrucciones adicionales: ' + profile.instruccionesDelUsuario);
+        if (comparison) report.push('Longitud de las respuestas: ' + comparison.before + ' palabras antes, ' + comparison.after + ' después.');
+        report.push('');
+      }
+    }
+    return report.join('\n') + '\n';
+  }
+
+  function downloadConversation() {
+    const state = published;
+    if (!state || field('download').disabled) return;
+    const date = new Date(state.session.memory.startedAt).toISOString().slice(0, 19).replace(/:/g, '-');
+    const human = state.session.persona === 'humano' ? app.exportHuman(state.session) : '';
+    const file = new Blob(['\uFEFF', (conversationText(state) + human).replace(/\r?\n/g, '\r\n')], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(file);
+    const link = node('a');
+    link.href = url;
+    link.download = 'silenos-charla-' + date + '.txt';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+
   function renderAnalysis(state) {
     const analysis = state?.analysis;
     const start = state?.session.memory.startedAt;
-    field('summary').textContent = analysis?.resumen || '';
-    field('pending').textContent = analysis?.pendiente ? 'Pendiente · ' + analysis.pendiente : '';
+    const summary = analysis?.resumen || '';
+    const pending = analysis?.pendiente ? 'Pendiente · ' + analysis.pendiente : '';
+    if (field('summary').textContent !== summary || field('pending').textContent !== pending) {
+      field('summary').textContent = summary;
+      field('pending').textContent = pending;
+      field('summary').parentElement.scrollTop = 0;
+    }
     field('decision').textContent = analysis?.decision ? 'Decisión · ' + analysis.decision : '';
     const concepts = new Map((analysis?.conceptos ?? []).map(item => [item.id, item]));
     const active = analysis?.activo;
@@ -328,12 +465,30 @@ const advancedCall = (() => {
       return row;
     });
     if (!graph.length && concepts.has(active)) graph.push(node('span', concepts.get(active).nombre, 'advanced-node'));
-    field('map').replaceChildren(...graph);
-    field('concepts').replaceChildren(...[...concepts.values()].map(item => {
-      const card = node('div');
-      card.append(node('dt', item.nombre), node('dd', item.resumen));
-      return card;
-    }));
+    if (!state || analysis !== state.presentedAnalysis) {
+      field('map').replaceChildren(...graph);
+      field('map').scrollTop = 0;
+      const old = new Map((state?.presentedAnalysis?.conceptos ?? []).map(item => [item.id, item]));
+      const updated = [...concepts.values()].filter(item => {
+        const previous = old.get(item.id);
+        return !previous || previous.nombre !== item.nombre || previous.resumen !== item.resumen;
+      }).map(item => item.id);
+      const order = new Set([...(updated.includes(active) ? [active] : []), ...updated, active,
+        ...(state?.conceptOrder ?? []), ...concepts.keys()]);
+      const orderedIds = [...order].filter(id => concepts.has(id));
+      const cards = field('concepts');
+      cards.replaceChildren(...orderedIds.map((id, index) => {
+        const item = concepts.get(id);
+        const card = node('div', '', index === 0 ? 'advanced-current-concept' : '');
+        card.append(node('dt', item.nombre), node('dd', item.resumen));
+        return card;
+      }));
+      if (updated.length || active !== state?.presentedAnalysis?.activo) cards.scrollTop = 0;
+      if (state) {
+        state.presentedAnalysis = analysis;
+        state.conceptOrder = orderedIds;
+      }
+    }
     const tape = field('ticker');
     const previous = published === state ? new Set([...tape.children].map(element => element.dataset.id)) : new Set();
     const ordered = [...previous].filter(id => concepts.has(id));
@@ -347,11 +502,13 @@ const advancedCall = (() => {
     const timeline = [...(analysis?.hitos ?? []).slice(-7)];
     if (state?.changeAt) timeline.push({ at: state.changeAt, titulo: 'Ajustes en uso', tipo: 'ajustes' });
     timeline.sort((a, b) => a.at - b.at);
-    field('timeline').replaceChildren(...timeline.map(item => {
+    const track = field('timeline');
+    track.replaceChildren(...timeline.map(item => {
       const stop = node('li');
       stop.append(node('time', time(item.at, start)), node('p', (item.tipo === 'decision' ? '◆ ' : '') + item.titulo));
       return stop;
     }));
+    track.scrollLeft = track.scrollWidth;
   }
 
   function renderComparison(comparison) {
@@ -374,24 +531,64 @@ const advancedCall = (() => {
     }));
   }
 
+  function renderUserCaptions(state) {
+    const element = field('caption-user');
+    const rows = [];
+    const history = state?.session.memory.lines ?? [];
+    let remaining = 1800;
+    for (let index = history.length - 1; index >= 0 && remaining > 0; index--) {
+      const line = history[index];
+      if (line.speaker !== 'usuario') continue;
+      const text = line.text.slice(-remaining);
+      remaining -= text.length;
+      const label = line.source === 'texto' ? 'Tú · Texto' : line.voicePending ? 'Identificando…' : line.voice || 'Tú';
+      const next = rows.at(-1);
+      if (next && next.index === index + 1 && next.label === label && next.segment === line.voiceSegment &&
+          next.at - line.at < 1600 && line.source !== 'texto') {
+        next.text = text + next.text;
+        next.index = index;
+        next.at = line.at;
+      } else rows.push({ label, text, index, at: line.at, segment: line.voiceSegment });
+    }
+    rows.reverse();
+    if (state?.interim && !state.ended) {
+      const voice = state.interimVoice;
+      rows.push({ label: voice?.label ?? 'Tú', text: state.interim, interim: true });
+    }
+    const key = JSON.stringify(rows);
+    if (element.dataset.captions === key) return;
+    element.dataset.captions = key;
+    element.replaceChildren(...rows.map(row => {
+      const paragraph = node('p', '', row.interim ? 'advanced-interim' : '');
+      paragraph.append(node('strong', row.label, 'advanced-voice-label'), document.createTextNode(row.text.trimStart()));
+      return paragraph;
+    }));
+    element.scrollTop = element.scrollHeight;
+  }
+
   function render() {
     if (!visible) return;
     const state = published;
+    field('download').disabled = !(state?.session.memory.lines.length || state?.interim || state?.queue.length);
     field('call-status').textContent = app.status();
-    const captions = [['caption-user', 'usuario'], ['caption-model', 'Silenos']];
-    for (const [id, speaker] of captions) {
-      const element = field(id);
-      const live = speaker === 'usuario' ? state?.interim : '';
-      const value = [state?.captions[speaker], live].filter(Boolean).join('\n');
-      if (element.textContent !== value) {
-        element.textContent = value;
-        element.scrollTop = element.scrollHeight;
-      }
+    const heading = field('speaker');
+    const modelName = persona === 'humano' ? 'COMPA' : 'Silenos';
+    field('model-name').textContent = modelName;
+    const speaker = current?.session.playing.size ? modelName : current?.speaker || 'Tú';
+    const headingText = current?.session.ready ? 'Ahora · ' + speaker : 'Tú';
+    if (heading.textContent !== headingText) heading.textContent = headingText;
+    renderUserCaptions(state);
+    const model = field('caption-model');
+    const modelText = state?.captions.Silenos ?? '';
+    if (model.textContent !== modelText) {
+      model.textContent = modelText;
+      model.scrollTop = model.scrollHeight;
     }
     field('message-status').textContent = current?.queue.length ? 'En cola · ' + current.queue.length : '';
+    if (persona === 'humano') return;
     field('behavior-status').textContent = current?.session.ready
       ? current.acknowledged >= revision ? (revision ? 'Ajustes en uso' : '')
-        : current.sentProfile === revision ? 'Ajustes entregados a Silenos' : 'Se aplican en la próxima respuesta'
+        : current.sentProfile?.revision === revision ? 'Ajustes entregados a Silenos' : 'Se aplican en la próxima respuesta'
       : current ? 'Conectando…' : (revision ? 'Ajustes preparados' : '');
     field('analysis-status').textContent = state?.failures ? (state.ended ? 'El último resumen disponible se conserva.' : 'Resumen temporalmente retrasado.')
       : state?.enabled && !state.analysis && state.session.memory.lines.length ? 'Preparando el resumen…' : '';
@@ -403,5 +600,5 @@ const advancedCall = (() => {
     }
   }
 
-  return { init, start, finish, selectPersona, receive, render, profile, profileDelivered, flushText, expectReply, profileTool };
+  return { init, start, finish, selectPersona, receive, setSpeaker, resolveSpeaker, render, profile, profileDelivered, flushText, expectReply, profileTool };
 })();

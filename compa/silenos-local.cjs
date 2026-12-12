@@ -11,7 +11,15 @@ const origin = new URL(address).origin;
 const assets = new Map([
   ['/', ['index.html', 'text/html']],
   ['/avanzado.css', ['avanzado.css', 'text/css']],
-  ['/avanzado.js', ['avanzado.js', 'text/javascript']]
+  ['/avanzado.js', ['avanzado.js', 'text/javascript']],
+  ['/humano.css', ['humano.css', 'text/css']],
+  ['/humano.js', ['humano.js', 'text/javascript']],
+  ['/voces.css', ['voces.css', 'text/css']],
+  ['/voces.mjs', ['voces.mjs', 'text/javascript']],
+  ['/voces-engine.mjs', ['voces-engine.mjs', 'text/javascript']],
+  ['/voces-worker.mjs', ['voces-worker.mjs', 'text/javascript']],
+  ['/voces-fbank.mjs', ['voces-fbank.mjs', 'text/javascript']],
+  ['/voces-capture.js', ['voces-capture.js', 'text/javascript']]
 ]);
 const settings = path.join(process.env.LOCALAPPDATA || os.homedir(), 'SilenosCompa', 'search.env');
 
