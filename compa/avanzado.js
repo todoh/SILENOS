@@ -68,6 +68,7 @@ const advancedCall = (() => {
     field('download').hidden = !open;
     field('panel').hidden = !open;
     hud.dataset.advanced = String(open);
+    humanCanvas.place(persona, open);
     app.showHuman(open && persona === 'humano');
     if (open && current) {
       current.enabled = true;
@@ -80,6 +81,7 @@ const advancedCall = (() => {
     if (visible && next !== persona) setVisible(false);
     persona = next;
     hud.dataset.advancedPersona = next;
+    humanCanvas.place(next, visible);
     published = publications.get(next) ?? null;
     field('toggle').hidden = next !== 'normal' && next !== 'humano';
   }
@@ -156,7 +158,11 @@ const advancedCall = (() => {
 
   function resolveSpeaker(session, voice) {
     if (current?.session !== session) return;
-    if (current.interimVoice?.segment === voice.segment) current.interimVoice = voice;
+    if (current.interimVoice?.segment === voice.segment) {
+      const requiredVoiceId = current.interimVoice.requiredVoiceId;
+      current.interimVoice = requiredVoiceId && requiredVoiceId !== voice.id
+        ? { state: 'desconocida', label: 'Voz' } : voice;
+    }
     render();
   }
 

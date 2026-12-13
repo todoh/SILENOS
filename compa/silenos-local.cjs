@@ -10,6 +10,10 @@ const address = `http://${host}:${port}/`;
 const origin = new URL(address).origin;
 const assets = new Map([
   ['/', ['index.html', 'text/html']],
+  ['/memoria.css', ['memoria.css', 'text/css']],
+  ['/memoria.js', ['memoria.js', 'text/javascript']],
+  ['/memoria-panel.js', ['memoria-panel.js', 'text/javascript']],
+  ['/alma-live.js', ['alma-live.js', 'text/javascript']],
   ['/avanzado.css', ['avanzado.css', 'text/css']],
   ['/avanzado.js', ['avanzado.js', 'text/javascript']],
   ['/humano.css', ['humano.css', 'text/css']],

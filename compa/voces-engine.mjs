@@ -7,6 +7,7 @@ export const BACKUP_FORMAT = 'silenos-voces-antspeaker-v1';
 const DIMENSIONS = 192;
 let sessionPromise;
 let worker;
+let warmRequest;
 let nextRequest = 0;
 const pending = new Map();
 
@@ -126,7 +127,9 @@ export function matchVoice(vector, voices, threshold = 0.45, minMargin = 0.07) {
   }
   scores.sort((left, right) => right.score - left.score);
   const [best, second] = scores;
-  return best && best.score >= threshold && (!second || best.score - second.score >= minMargin) ? best : null;
+  if (!best || best.score < threshold) return null;
+  const margin = second ? best.score - second.score : Infinity;
+  return margin >= minMargin ? { ...best, margin } : null;
 }
 
 export function voiceSimilarity(first, second) {
@@ -182,6 +185,7 @@ function requestAnalysis(samples) {
       pending.clear();
       worker.terminate();
       worker = null;
+      warmRequest = null;
       fetch(new URL('./voces-worker.mjs', import.meta.url)).then(response =>
         response.status === 404
           ? 'Reinicia el lanzador de Silenos para cargar el analizador de voz.'
@@ -200,7 +204,14 @@ function requestAnalysis(samples) {
 }
 
 export async function warmVoiceModel() {
-  return requestAnalysis(null);
+  if (!warmRequest) {
+    const request = requestAnalysis(null).catch(error => {
+      if (warmRequest === request) warmRequest = null;
+      throw error;
+    });
+    warmRequest = request;
+  }
+  return warmRequest;
 }
 
 export async function embedAudio(samples, sampleRate) {

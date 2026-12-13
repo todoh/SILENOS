@@ -1,0 +1,47 @@
+#memory-toggle {
+  position: absolute;
+  left: calc(var(--gutter) + 48px);
+  bottom: var(--gutter);
+  min-height: 44px;
+  padding: 0 6px;
+  font-size: .8125rem;
+}
+
+#hud[data-advanced=true] #memory-toggle { position: fixed; bottom: 0; }
+
+#memory-panel {
+  width: min(840px, calc(100% - 32px));
+  max-height: min(90svh, 900px);
+  padding: clamp(14px, 3vw, 26px);
+  border: 1px solid #333;
+  color: #111;
+  background: #fff;
+}
+
+#memory-panel::backdrop { background: #0005; }
+#memory-panel h2 { margin: 0; }
+#memory-panel header { justify-content: space-between; }
+#memory-panel button { display: inline-block; min-height: 40px; padding: 4px 10px; }
+#memory-panel nav button[aria-pressed=true] { background: #eee; font-weight: 600; }
+#memory-panel summary { cursor: pointer; }
+#memory-panel section, #memory-panel article, #memory-panel details { border-top: 1px solid #ddd; padding-block: 10px; }
+#memory-panel section:focus, #memory-panel li:focus { outline: 2px solid #333; outline-offset: 3px; }
+#memory-panel textarea { display: block; width: 100%; margin: 4px 0 10px; font: inherit; }
+#memory-panel p { overflow-wrap: anywhere; }
+#memory-panel a { color: inherit; }
+#memory-panel select { min-height: 35px; max-width: 100%; background: #fff; color: inherit; font: inherit; }
+#memory-panel li { margin-block: 5px; }
+#memory-status:empty { display: none; }
+.memory-toolbar, .memory-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.memory-filters { align-items: end; }
+.memory-filters label { flex: 1 1 105px; font-size: .85rem; }
+.memory-filters label:first-child { flex-basis: 185px; }
+.memory-entry-meta { color: #555; font-size: .85rem; }
+.memory-profile { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; font-size: .85rem; }
+
+@media (max-width: 330px) {
+  #hud:not([data-advanced=true]) :is(#memory-toggle, #settings-toggle) { bottom: calc(var(--gutter) + 60px); }
+  #hud:not([data-advanced=true]) #settings-panel { bottom: calc(var(--gutter) + 110px); }
+  #hud[data-advanced=true] :is(#settings-toggle, #memory-toggle) { left: 4px; }
+  #hud[data-advanced=true] #memory-toggle { left: 48px; }
+}
