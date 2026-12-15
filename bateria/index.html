@@ -14,21 +14,29 @@ button[aria-pressed=true]{color:#d2ff74;border-color:#d2ff74;background:#20291b}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.grid label{margin:6px 0 10px;font-size:14px}
 @media(max-width:360px){h1{font-size:16px}section .row{padding:10px}.grid{gap:10px}}
 @media(orientation:landscape) and (max-height:520px){body{max-width:100%;display:grid;grid-template-columns:48% 1fr;column-gap:18px}header,section{grid-column:1}section{grid-row:2/7;margin:5px 0;align-self:start}section .row{padding:6px 12px}canvas{max-height:62vh}details{grid-column:1/-1}#tools{grid-column:2;grid-row:1;margin:0}#controls,#status,.grid,#unlock{grid-column:2}}
+#modes{display:flex;gap:4px;background:#171e28;padding:4px;border-radius:12px;margin-top:12px}
+#modes button{font-size:14px;padding:9px 4px;border-radius:9px}
+#reachRow{margin:0 0 8px}#reachRow input{margin-bottom:0}
+@media(orientation:landscape) and (max-height:520px){#modes,#reachRow{grid-column:2}#modes{grid-row:2}#controls{grid-row:3}}
 </style>
 <header><h1><b>///</b> PULSO · AIRE</h1><small id="sensors">Modo táctil</small></header>
+<div id="modes"><button id="space" aria-pressed="true">Desplazamiento</button><button id="turn" aria-pressed="false">Giro</button></div>
 <section><div class="row"><strong id="target">Caja</strong><output id="hits">0 golpes</output></div>
 <canvas width="900" height="630" aria-label="Batería interactiva de seis piezas"></canvas>
-<div class="row"><small id="angles">Toca un instrumento para probar</small><output id="force">0.0 m/s²</output></div><div id="meter"></div></section>
+<div class="row"><small id="angles">Mueve la mano entre zonas</small><output id="force">0.0 m/s²</output></div><div id="meter"></div></section>
 <div class="row" id="controls"><button id="go">Activar sensores</button><button disabled id="center">Centrar</button></div>
 <button id="unlock" hidden>Reactivar audio</button>
 <div class="row" id="tools"><button id="fixed" aria-pressed="false">Fijar pieza</button><button id="sound">Probar sonido</button><button id="clear">Reiniciar</button></div>
-<p role="status" id="status">Sujeta bien el móvil, pantalla hacia arriba y borde superior apuntando al frente. Mantén el móvil quieto al activar.</p>
+<p role="status" id="status">Activa los sensores con el móvil quieto sobre la caja imaginaria, pantalla hacia arriba. Mueve la mano a los lados o hacia delante y golpea hacia abajo.</p>
 <div class="grid"><label><span class="row">Sensibilidad <output id="level"></output></span><input id="sense" type="range" min="1" max="10" value="6"></label>
 <label><span class="row">Volumen <output id="vol"></output></span><input id="volume" type="range" min="0" max="100" value="75"></label></div>
+<label id="reachRow"><span class="row">Separación entre piezas <output id="spacing"></output></span><input id="reach" type="range" min="10" max="36" step="2" value="20"></label>
 <details open><summary>Cómo tocar en el aire</summary>
 <ol><li>Sujeta el móvil como una bandeja, con el borde corto superior hacia delante. Pulsa <b>Centrar</b> mirando hacia la caja.</li>
-<li>Gira el borde superior a izquierda o derecha unos 25°. Levántalo unos 20° para apuntar a la fila alta.</li>
-<li>Haz una bajada corta y frena en el aire. El instrumento se fija al empezar el gesto. Evita golpes contra superficies y usa una correa si tienes una.</li>
+<li>En <b>Desplazamiento</b>, mueve el brazo lateralmente para ir al bombo o al tom. Alarga el brazo para los platos y recógelo para volver. El punto blanco indica la posición estimada.</li>
+<li>Prueba primero movimientos cortos y definidos, con una pausa entre ellos. Los sensores acumulan error. Si el punto se desvía, vuelve a la posición inicial y pulsa <b>Centrar</b>.</li>
+<li>En <b>Giro</b>, gira unos 25° a cada lado o levanta el borde superior unos 20° para cambiar de fila.</li>
+<li>Haz una bajada corta y frena en el aire. En desplazamiento suena la zona donde frenas. Evita golpes contra superficies y usa una correa si tienes una.</li>
 <li>Pulsa <b>Fijar pieza</b> y toca cualquier instrumento para repetirlo sin cambiar de zona al girar.</li><li>Si suena demasiado, baja la sensibilidad. Si el centro se desplaza, vuelve a centrar.</li></ol></details>
 <details><summary>Si no llegan datos</summary><p>Abre la dirección HTTPS directamente en Safari para iPhone o Chrome para Android. Pulsa Activar sensores y acepta el permiso de movimiento. Si lo has rechazado, revisa los permisos del sitio y recarga. Si no oyes nada, pulsa Probar sonido y comprueba el volumen y el modo silencio. Si faltan datos de giro, toca un instrumento para seleccionarlo y usa el movimiento para repetirlo. Sin acelerómetro puedes tocar la pantalla.</p></details>
 <script>
@@ -115,6 +123,16 @@ function draw(){
  if(active){ctx.fillStyle=col;ctx.beginPath();ctx.arc(cx,cy-30,9,0,pi*2);ctx.fill()}
  areas.push({k,rim,cx,cy})
  }
+ if(spatial&&active&&!fixed){
+  const u=Math.max(-1.35,Math.min(1.35,position[0]/spacing))
+  const v=Math.max(-.48,Math.min(1.45,position[1]/spacing))
+  const x=450+u*268,y=398-v*220
+  ctx.beginPath();ctx.moveTo(x+65,y+105);ctx.lineTo(x,y);ctx.lineCap='round'
+  ctx.strokeStyle='#10141d';ctx.lineWidth=19;ctx.stroke()
+  ctx.strokeStyle='#e3c18f';ctx.lineWidth=12;ctx.stroke()
+  ctx.beginPath();ctx.arc(x,y,stroke?22:15,0,2*pi);ctx.fillStyle='white';ctx.fill()
+  ctx.strokeStyle='#111';ctx.lineWidth=4;ctx.stroke()
+ }
  $('#target').textContent=names[selected];$('#target').style.color=colors[selected]
  anim=false;if(t<until)schedule()
 }
@@ -149,18 +167,84 @@ cv.onpointerdown=e=>{
  if(pad){prepare();stroke=null;lock=performance.now()+170;selected=pad.k;hit(selected,.92)}
 }
 let active=false,base=null,pose=null,gravity=null,lastMotion=0,lastPose=0,stroke=null,lock=0,threshold,started=0,timer
+let spatial=true,spacing=.20,position=[0,0],segment=null,bias=[0,0],readyAt=0
+const reach=$('#reach')
+function resetPosition(){
+ position=[0,0];segment=null;bias=[0,0];readyAt=performance.now()+400
+}
+reach.oninput=()=>{
+ spacing=Number(reach.value)/100
+ $('#spacing').value=reach.value+' cm aprox.'
+ if(spatial)calibrate()
+}
+function mode(enable){
+ spatial=enable
+ $('#space').setAttribute('aria-pressed',String(enable))
+ $('#turn').setAttribute('aria-pressed',String(!enable))
+ $('#reachRow').hidden=!enable
+ if(fixed)$('#fixed').click()
+ calibrate();if(active)monitor()
+ else statusEl.textContent=enable?'Mueve el brazo a los lados o hacia delante y golpea hacia abajo.':'Gira a los lados y levanta el borde superior para cambiar de fila.'
+}
+$('#space').onclick=()=>mode(true)
+$('#turn').onclick=()=>mode(false)
+// Integrate only short bursts. At rest remove residual velocity from the segment.
+function translate(ax,ay,dt,t){
+ if(dt>180||dt<=0){segment=null;return}
+ const a=[ax-bias[0],ay-bias[1]],mag=Math.hypot(...a)
+ if(!segment&&(mag<.68||t<readyAt)){
+  if(mag<.55){bias[0]+=a[0]*.05;bias[1]+=a[1]*.05}
+  return
+ }
+ if(!segment)segment={origin:position.slice(),v:[0,0],p:[0,0],elapsed:0,quiet:0}
+ const q=segment,h=Math.min(dt,60)/1000
+ q.quiet=mag<.5?q.quiet+dt:0
+ q.elapsed+=h
+ const done=q.quiet>=95||q.elapsed>=.85
+ for(let i=0;i<2;i++){
+  const acc=Math.max(-24,Math.min(24,a[i]))
+  q.p[i]+=q.v[i]*h+.5*acc*h*h
+  q.v[i]+=acc*h
+  let delta=q.p[i]-(done?.5*q.v[i]*q.elapsed:0)
+  if(done&&Math.abs(delta)<.025)delta=0
+  position[i]=Math.max((i?-.4:-1.35)*spacing,Math.min(1.35*spacing,q.origin[i]+delta))
+ }
+ if(done)segment=null
+ const prev=order.indexOf(selected),col=prev%3,x=position[0]/spacing,y=position[1]/spacing
+ const side=x<(col===0?-.38:-.54)?0:x>(col===2?.38:.54)?2:1
+ selected=order[side+(y>(prev<3?.38:.54)?0:3)]
+ $('#angles').textContent=(side===0?'Izquierda':side===2?'Derecha':'Centro')+' · '+(order.indexOf(selected)<3?'Lejos':'Cerca')
+ schedule()
+}
+// Rotate device acceleration into a horizontal frame relative to the starting heading.
+function components(a,g){
+ const sign=gravity&&gravity[2]<0?-1:1
+ const raw=valid(a)?[a.x,a.y,a.z]:[g.x-gravity[0],g.y-gravity[1],g.z-gravity[2]]
+ const [x,y,z]=raw.map(n=>n*sign)
+ if(!pose||!base||performance.now()-lastPose>1600){
+  const axis=gravity||[0,0,1]
+  return [x,y,sign*(axis[0]*x+axis[1]*y+axis[2]*z)/Math.max(1,Math.hypot(...axis))]
+ }
+ const rad=pi/180,b=pose.b*rad,c=pose.c*rad,d=(pose.a-base.a)*rad
+ const right=x*Math.cos(c)+z*Math.sin(c),normal=z*Math.cos(c)-x*Math.sin(c)
+ const front=y*Math.cos(b)-normal*Math.sin(b)
+ return [right*Math.cos(d)-front*Math.sin(d),right*Math.sin(d)+front*Math.cos(d),y*Math.sin(b)+normal*Math.cos(b)]
+}
+reach.oninput()
 sense.oninput=()=>{threshold=7.6-.61*+sense.value;$('#level').value=sense.value+'/10'}
 sense.oninput()
 function calibrate(){
+ resetPosition()
  base=pose;if(!fixed)selected=1;yaw=pitch=0;stroke=null;lock=performance.now()+450
- $('#angles').textContent=fixed?'Pieza fija · toca para cambiar':'Centro · 0°';schedule()
+ $('#angles').textContent=fixed?'Pieza fija · toca para cambiar':spatial?'Centro · Cerca':'Centro · 0°';schedule()
 }
 center.onclick=()=>{prepare();calibrate()}
 function orient(e){
  if(!active||!Number.isFinite(e.alpha)||!Number.isFinite(e.beta))return
- lastPose=performance.now();pose={a:e.alpha,b:e.beta}
+ lastPose=performance.now();pose={a:e.alpha,b:e.beta,c:e.gamma||0}
  if(fixed)return
  if(!base){calibrate();return}
+ if(spatial)return
  yaw=((base.a-pose.a+540)%360)-180;pitch=pose.b-base.b
  const prev=order.indexOf(selected)%3
  const col=yaw < (prev===0?-12:-17)?0:yaw>(prev===2?12:17)?2:1,high=pitch>(order.indexOf(selected)<3?10:15)
@@ -168,45 +252,43 @@ function orient(e){
  $('#angles').textContent='Giro '+Math.round(yaw)+'° · Altura '+Math.round(pitch)+'°';schedule()
 }
 const valid=v=>v&&[v.x,v.y,v.z].every(Number.isFinite)
-function motion(e){
+function motion(e){processMotion(e,performance.now())}
+function processMotion(e,t){
  if(!active)return
- const g=e.accelerationIncludingGravity,a=e.acceleration,t=performance.now()
+ const g=e.accelerationIncludingGravity,a=e.acceleration
  if(!valid(g)&&!valid(a))return
  const dt=t-lastMotion;lastMotion=t
- if(dt>350){stroke=null;lock=t+160}
+ if(dt>350){stroke=null;lock=t+160;segment=null}
  if(valid(g)){
   if(!gravity||dt>350)gravity=[g.x,g.y,g.z]
   const blend=1-Math.exp(-Math.min(dt,100)/280)
   ;[g.x,g.y,g.z].forEach((v,i)=>gravity[i]+=blend*(v-gravity[i]))
  }
- let up
- if(valid(a)){
-  const axis=gravity||[0,0,1]
-  up=(axis[0]*a.x+axis[1]*a.y+axis[2]*a.z)/Math.max(1,Math.hypot(...axis))
- }else up=Math.hypot(g.x,g.y,g.z)-Math.hypot(...gravity)
+ const [right,front,up]=components(a,g)
+ if(spatial&&!fixed)translate(right,front,dt,t)
  $('#force').value=Math.abs(up).toFixed(1)+' m/s²';$('#meter').style.transform='scaleX('+Math.min(1,Math.abs(up)/12)+')'
  strike(up,t)
 }
 function strike(up,t){
  if(t<lock)return
- if(stroke&&t-stroke.t>270)stroke=null
- if(!stroke&&up < -threshold){stroke={k:selected,t,peak:-up};return}
+ if(stroke&&t-stroke.t>270){stroke=null;schedule()}
+ if(!stroke&&up < -threshold){stroke={k:selected,t,peak:-up};schedule();return}
  if(!stroke)return
  stroke.peak=Math.max(stroke.peak,-up)
  if(t-stroke.t>=15&&up>threshold*.58){
-  hit(stroke.k,Math.min(1,.38+Math.max(stroke.peak,up)/15))
+  hit(spatial&&!fixed?selected:stroke.k,Math.min(1,.38+Math.max(stroke.peak,up)/15))
   stroke=null;lock=t+145
  }
 }
 function monitor(){
  const t=performance.now(),m=lastMotion>0&&t-lastMotion<1600,o=lastPose>0&&t-lastPose<1600
  $('#sensors').textContent='Movimiento '+(m?'✓':'–')+' · Giro '+(o?'✓':'–')
- center.disabled=!o||fixed
+ center.disabled=fixed||!(spatial?m:o)
  if(t-started<1800&&!m)return
- statusEl.textContent=!m?'Sin acelerómetro. Revisa los permisos del sitio o toca la pantalla.':fixed?'Pieza fija. Toca otra para cambiar o pulsa Liberar pieza para volver a apuntar.':!o?'Sin giro. Toca una pieza para seleccionarla y baja el móvil para repetir.':'Listo. Gira para apuntar y haz un movimiento corto hacia abajo.'
+ statusEl.textContent=!m?'Sin acelerómetro. Revisa los permisos del sitio o toca la pantalla.':fixed?'Pieza fija. Toca otra para cambiar o pulsa Liberar pieza para volver a apuntar.':spatial?'Desplaza el brazo y frena el golpe en la zona elegida. Pulsa Centrar si el punto se desvía.':!o?'Sin giro. Toca una pieza para seleccionarla y baja el móvil para repetir.':'Listo. Gira para apuntar y haz un movimiento corto hacia abajo.'
 }
 function stop(){
- active=false;clearInterval(timer);removeEventListener('deviceorientation',orient);removeEventListener('devicemotion',motion)
+ active=false;schedule();clearInterval(timer);removeEventListener('deviceorientation',orient);removeEventListener('devicemotion',motion)
  go.textContent='Activar sensores';center.disabled=true;$('#sensors').textContent='Modo táctil';statusEl.textContent='Sensores en pausa. Puedes seguir tocando la pantalla.'
 }
 function requestSensor(api){
