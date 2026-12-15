@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pulso · Aire</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:660px;padding:18px;background:#0d1015;color:#f2f5f8;font:15px system-ui;color-scheme:dark}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}h1{font-size:21px;letter-spacing:-.7px;margin:0}b,output{color:#d2ff74}small,output{font:12px monospace}small,p{color:#acb7c8}p{line-height:1.45;margin:10px 0}section{margin:18px 0 12px;border:1px solid #303748;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at top,#273043,#141922 74%)}section .row{padding:16px}strong{font-size:22px}canvas{width:100%;display:block;touch-action:none}button{background:#242b36;border:1px solid #424b59;color:white;font:600 15px system-ui;padding:14px 10px;border-radius:13px;flex:1;touch-action:manipulation}button:disabled{opacity:.42}#go{background:#d2ff74;color:#122010;border:0;flex:1.5}label{display:block;margin:17px 0}input{width:100%;accent-color:#d2ff74;margin:12px 0}details{padding:14px 0;border-top:1px solid #303748}summary{cursor:pointer}#status{min-height:44px}#meter{height:4px;background:#d2ff74;transform-origin:left;transform:scaleX(0)}#sensors{color:#98d7ff}li{margin:9px 0;line-height:1.42}
+</style>
+<header><h1><b>///</b> PULSO · AIRE</h1><small id="sensors">Modo táctil</small></header>
+<section><div class="row"><strong id="target">Caja</strong><output id="hits">0 golpes</output></div>
+<canvas width="900" height="630" aria-label="Batería interactiva de seis piezas"></canvas>
+<div class="row"><small id="angles">Toca un instrumento para probar</small><output id="force">0.0 m/s²</output></div><div id="meter"></div></section>
+<div class="row"><button id="go">Activar sensores</button><button disabled id="center">Centrar</button></div>
+<p role="status" id="status">Sujeta bien el móvil, pantalla hacia arriba y borde superior apuntando al frente. Mantén el móvil quieto al activar.</p>
+<label><span class="row">Sensibilidad del golpe <output id="level"></output></span><input id="sense" type="range" min="1" max="10" value="6"></label>
+<details open><summary>Cómo tocar en el aire</summary>
+<ol><li>Usa el móvil en vertical, casi plano, como una bandeja. Pulsa <b>Centrar</b> mirando hacia la caja.</li>
+<li>Gira el borde superior a izquierda o derecha unos 25°. Levántalo unos 20° para apuntar a la fila alta.</li>
+<li>Haz una bajada corta y frena en el aire. El instrumento se fija al empezar el gesto. Evita golpes contra superficies y usa una correa si tienes una.</li>
+<li>Si suena demasiado, baja la sensibilidad. Si el centro se desplaza, vuelve a centrar.</li></ol></details>
+<details><summary>Si no llegan datos</summary><p>Abre la página con HTTPS en Chrome para Android y revisa el permiso de sensores de movimiento del sitio. Si faltan datos de giro, toca un instrumento para seleccionarlo y usa el movimiento para repetirlo. Sin acelerómetro puedes tocar la pantalla.</p></details>
+<script>
+const $=s=>document.querySelector(s),cv=$('canvas'),ctx=cv.getContext('2d'),go=$('#go'),center=$('#center'),statusEl=$('#status'),sense=$('#sense')
+const names=['Charles','Caja','Bombo','Tom','Crash','Ride'],colors=['#73e8ce','#ff97bd','#c9fb76','#9eacff','#ffbf71','#f8e696']
+let audio,buffers,muted=false
+function prepare(){
+ if(!audio){
+ audio=new AudioContext({latencyHint:'interactive'})
+ buffers=names.map((_,k)=>{
+ const sr=audio.sampleRate,b=audio.createBuffer(1,Math.floor(sr*[.15,.36,.6,.55,1.3,1.1][k]),sr),a=b.getChannelData(0)
+ let prev=0,phase=0
+ for(let j=0;j<a.length;j++){
+ const t=j/sr,r=Math.random()*2-1,h=(r-prev)*.5
+ prev=r
+ phase+=2*Math.PI*([0,185,52,108,0,510][k]+[0,60,130,65,0,25][k]*Math.exp(-t*40))/sr
+ const tone=Math.sin(phase)*Math.exp(-t*[0,24,8,10,0,4][k])
+ a[j]=[h*.65*Math.exp(-t*40),.65*r*Math.exp(-t*15)+.32*tone,.91*tone+.15*h*Math.exp(-t*250),.8*tone+.13*r*Math.exp(-t*75),h*.56*Math.exp(-t*4),(.28*h+.16*Math.sin(phase*1.72)+.14*Math.sin(phase*2.39))*Math.exp(-t*5)][k]
+ }
+ return b
+ })
+ }
+ if(audio.state==='suspended')audio.resume()
+}
+const order=[0,5,4,2,1,3],pi=Math.PI
+let selected=1,total=0,flash=-1,until=0,anim=false,areas=[],yaw=0,pitch=0
+// Project circular rims and shells from world coordinates onto the canvas.
+function project(x,y,z){
+ const a=yaw*.0018,b=.57+pitch*.001,dx=x*Math.cos(a)-z*Math.sin(a),dz=x*Math.sin(a)+z*Math.cos(a)
+ const scale=1330/(10-dz*Math.cos(b)-y*Math.sin(b))
+ return [450+dx*scale,303+(dz*Math.sin(b)-y*Math.cos(b))*scale]
+}
+function ring(x,y,z,r){
+ const path=new Path2D()
+ for(let n=0;n<=64;n++){const a=n*pi/32;path.lineTo(...project(x+r*Math.cos(a),y,z+r*Math.sin(a)))}
+ path.closePath();return path
+}
+function line3(a,b,c,w){
+ ctx.beginPath();ctx.moveTo(...project(...a));ctx.lineTo(...project(...b));ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke()
+}
+function draw(){
+ const t=performance.now()
+ ctx.clearRect(0,0,900,630);areas=[]
+ for(let i=-6;i<=6;i++){line3([i,-1.25,-6],[i,-1.25,4],'#303949',1.5);line3([-6,-1.25,i],[6,-1.25,i],'#303949',1.5)}
+ for(let j=0;j<6;j++){
+ const k=order[j],high=j<3,x=(j%3-1)*(high?2.36:1.94),z=high?-1.18:.93
+ const lit=flash===k&&t<until,y=(high?.73:-.18)-(lit?.08:0),r=high?1.09:.89,col=colors[k],active=selected===k
+ const [cx,cy]=project(x,y,z)
+ line3([x,-1.25,z],[x,y,z],'#8692a4',8)
+ for(let n=high?4:20;n>=0;n--){
+  ctx.fillStyle=n===0?(lit?col:active?col+'88':'#354053'):n===1||n===19?'#aab5c2':n<4?col:'#151925'
+  ctx.fill(ring(x,y-n*.028,z,r))
+ }
+ const rim=ring(x,y,z,r)
+ ctx.strokeStyle=col;ctx.lineWidth=active?8:3;ctx.stroke(rim)
+ if(high){ctx.strokeStyle='#ffffff42';ctx.lineWidth=2;for(let i=1;i<5;i++)ctx.stroke(ring(x,y,z,r*i/5))}
+ ctx.textAlign='center';ctx.font='bold 33px system-ui';ctx.lineWidth=7;ctx.strokeStyle='#141922';ctx.strokeText(names[k],cx,cy+10);ctx.fillStyle='#fff';ctx.fillText(names[k],cx,cy+10)
+ if(active){ctx.fillStyle=col;ctx.beginPath();ctx.arc(cx,cy-30,9,0,pi*2);ctx.fill()}
+ areas.push({k,rim,cx,cy})
+ }
+ $('#target').textContent=names[selected];$('#target').style.color=colors[selected]
+ anim=false;if(t<until)schedule()
+}
+function schedule(){if(!anim){anim=true;requestAnimationFrame(draw)}}
+function hit(k,v){
+ const src=audio.createBufferSource(),gain=audio.createGain()
+ src.buffer=buffers[k];gain.gain.value=.62*v;src.connect(gain).connect(audio.destination);src.start()
+ $('#hits').textContent=++total+(total===1?' golpe':' golpes')
+ flash=k;until=performance.now()+105;schedule()
+}
+cv.onpointerdown=e=>{
+ const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*900/r.width,y=(e.clientY-r.top)*630/r.height
+ const pad=areas.slice().reverse().find(p=>ctx.isPointInPath(p.rim,x,y)||Math.hypot(x-p.cx,y-p.cy)<75)
+ if(pad){prepare();selected=pad.k;hit(selected,.92)}
+}
+let active=false,base=null,pose=null,gravity=null,lastMotion=0,lastPose=0,stroke=null,lock=0,threshold,started=0,timer
+sense.oninput=()=>{threshold=7.6-.61*+sense.value;$('#level').value=sense.value+'/10'}
+sense.oninput()
+function calibrate(){
+ base=pose;selected=1;yaw=pitch=0;stroke=null;lock=performance.now()+450
+ $('#angles').textContent='Centro · 0°';schedule()
+}
+center.onclick=()=>{prepare();calibrate()}
+function orient(e){
+ if(!active||!Number.isFinite(e.alpha)||!Number.isFinite(e.beta))return
+ lastPose=performance.now();pose={a:e.alpha,b:e.beta}
+ if(!base){calibrate();return}
+ yaw=((base.a-pose.a+540)%360)-180;pitch=pose.b-base.b
+ const col=yaw < -16?0:yaw>16?2:1,high=pitch>(order.indexOf(selected)<3?10:15)
+ if(!stroke)selected=order[col+(high?0:3)]
+ $('#angles').textContent='Giro '+Math.round(yaw)+'° · Altura '+Math.round(pitch)+'°';schedule()
+}
+const valid=v=>v&&[v.x,v.y,v.z].every(Number.isFinite)
+function motion(e){
+ if(!active)return
+ const g=e.accelerationIncludingGravity,a=e.acceleration,t=performance.now()
+ if(!valid(g)&&!valid(a))return
+ const dt=t-lastMotion;lastMotion=t
+ if(valid(g)){
+  if(!gravity||dt>350)gravity=[g.x,g.y,g.z]
+  const blend=1-Math.exp(-Math.min(dt,100)/280)
+  ;[g.x,g.y,g.z].forEach((v,i)=>gravity[i]+=blend*(v-gravity[i]))
+ }
+ let up
+ if(valid(a)){
+  const axis=gravity||[0,0,1]
+  up=(axis[0]*a.x+axis[1]*a.y+axis[2]*a.z)/Math.max(1,Math.hypot(...axis))
+ }else up=Math.hypot(g.x,g.y,g.z)-Math.hypot(...gravity)
+ $('#force').value=Math.abs(up).toFixed(1)+' m/s²';$('#meter').style.transform='scaleX('+Math.min(1,Math.abs(up)/12)+')'
+ strike(up,t)
+}
+function strike(up,t){
+ if(t<lock)return
+ if(stroke&&t-stroke.t>270)stroke=null
+ if(!stroke&&up < -threshold){stroke={k:selected,t,peak:-up};return}
+ if(!stroke)return
+ stroke.peak=Math.max(stroke.peak,-up)
+ if(t-stroke.t>=15&&up>threshold*.58){
+  hit(stroke.k,Math.min(1,.38+Math.max(stroke.peak,up)/15))
+  stroke=null;lock=t+145
+ }
+}
+function monitor(){
+ const t=performance.now(),m=lastMotion>0&&t-lastMotion<1600,o=lastPose>0&&t-lastPose<1600
+ $('#sensors').textContent='Movimiento '+(m?'✓':'–')+' · Giro '+(o?'✓':'–')
+ center.disabled=!o
+ if(t-started<1800&&!m)return
+ statusEl.textContent=!m?'Sin acelerómetro. Revisa los permisos del sitio o toca la pantalla.':!o?'Sin giro. Toca una pieza para seleccionarla y baja el móvil para repetir.':'Listo. Gira para apuntar y haz un movimiento corto hacia abajo.'
+}
+function stop(){
+ active=false;clearInterval(timer);removeEventListener('deviceorientation',orient);removeEventListener('devicemotion',motion)
+ go.textContent='Activar sensores';center.disabled=true;$('#sensors').textContent='Modo táctil';statusEl.textContent='Sensores en pausa. Puedes seguir tocando la pantalla.'
+}
+go.onclick=async()=>{
+ if(active){stop();return}
+ prepare()
+ if(!isSecureContext){statusEl.textContent='Esta dirección no permite los sensores. Abre el HTML mediante HTTPS. La pantalla sigue disponible.';return}
+ go.disabled=true
+ try{
+ const permissions=await Promise.allSettled([window.DeviceMotionEvent,window.DeviceOrientationEvent].map(api=>api?.requestPermission?.()??'granted'))
+ if(permissions[0].value!=='granted')throw Error('Permiso de movimiento denegado.')
+ active=true;base=pose=gravity=stroke=null;lastMotion=lastPose=0;started=performance.now();calibrate()
+ addEventListener('deviceorientation',orient);addEventListener('devicemotion',motion)
+ go.textContent='Pausar';statusEl.textContent='Buscando los sensores…';timer=setInterval(monitor,500)
+ }catch(err){statusEl.textContent=err.message+' Revisa los permisos del navegador.'}
+ finally{go.disabled=false}
+}
+document.onvisibilitychange=()=>{if(document.hidden&&active)stop()}
+draw()
+</script></html>
