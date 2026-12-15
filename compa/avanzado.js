@@ -159,9 +159,7 @@ const advancedCall = (() => {
   function resolveSpeaker(session, voice) {
     if (current?.session !== session) return;
     if (current.interimVoice?.segment === voice.segment) {
-      const requiredVoiceId = current.interimVoice.requiredVoiceId;
-      current.interimVoice = requiredVoiceId && requiredVoiceId !== voice.id
-        ? { state: 'desconocida', label: 'Voz' } : voice;
+      current.interimVoice = voice;
     }
     render();
   }

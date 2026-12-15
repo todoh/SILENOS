@@ -138,7 +138,11 @@
         <label id="voices-name-label" for="voices-name">Nombre
           <input id="voices-name" type="text" maxlength="80" autocomplete="off">
         </label>
-        <progress id="voices-progress" max="8" value="0" aria-label="Progreso para alcanzar la duración mínima" hidden></progress>
+        <section id="voices-reading" hidden aria-labelledby="voices-passage-title">
+          <h3 id="voices-passage-title"></h3>
+          <p id="voices-passage" lang="es"></p>
+        </section>
+        <progress id="voices-progress" value="0" aria-label="Voz captada en este pasaje" hidden></progress>
         <div class="voices-actions">
           <button class="voices-primary" id="voices-submit" type="submit"></button>
           <button class="voices-quiet" id="voices-add-sample" type="button" hidden>Añadir muestra</button>
@@ -439,6 +443,7 @@
     voicesToggle.disabled = true;
     const voicesReady = import('./voces.mjs').then(voices => {
       voiceManager = voices.initVoiceManager({
+        openMicrophone, createMicrophoneRecorder, stopMicrophoneRecorder, connectMicrophone,
         sendLive: (session, text) => sendVoiceInput(session, { text }),
         endAudioInput: session => {
           const end = { audioStreamEnd: true };
@@ -554,10 +559,9 @@
       const pending = session.pendingVoiceLines.get(voice.segment);
       if (pending) {
         session.pendingVoiceLines.delete(voice.segment);
-        for (const { line, requiredVoiceId } of pending) {
-          const matches = voice.id && (!requiredVoiceId || voice.id === requiredVoiceId);
-          line.voice = matches ? voice.name : 'Voz';
-          if (matches) line.voiceId = voice.id;
+        for (const line of pending) {
+          line.voice = voice.id ? voice.name : 'Voz';
+          if (voice.id) line.voiceId = voice.id;
           delete line.voicePending;
           queueMemoryLine(session, line);
         }
@@ -582,7 +586,7 @@
             if (voice.state === 'analizando') {
               line.voicePending = true;
               if (!session.pendingVoiceLines.has(voice.segment)) session.pendingVoiceLines.set(voice.segment, []);
-              session.pendingVoiceLines.get(voice.segment).push({ line, requiredVoiceId: voice.requiredVoiceId });
+              session.pendingVoiceLines.get(voice.segment).push(line);
             }
           }
         }
@@ -1959,6 +1963,22 @@
       };
     }
 
+    function openMicrophone() {
+      return navigator.mediaDevices.getUserMedia({
+        audio: { sampleRate: 16000, channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+      });
+    }
+
+    function connectMicrophone(context, stream, recorder) {
+      const source = context.createMediaStreamSource(stream);
+      const filter = context.createBiquadFilter();
+      filter.type = 'highpass';
+      filter.frequency.value = 70;
+      filter.Q.value = Math.SQRT1_2;
+      source.connect(filter).connect(recorder);
+      return source;
+    }
+
     function stopMicrophoneRecorder(recorder) {
       if (recorder.port) {
         recorder.port.onmessage = null;
@@ -1978,7 +1998,7 @@
             numberOfOutputs: 0,
             channelCount: 1,
             channelCountMode: 'explicit',
-            processorOptions: { frameSize: 2048 }
+            processorOptions: { frameSize: 1024 }
           });
           recorder.port.onmessage = ({ data }) => receive(data);
           return recorder;
@@ -1987,7 +2007,7 @@
           console.warn('Silenos Compa: no se pudo cargar AudioWorklet. Se usará la captura compatible.', problem);
         }
       }
-      const recorder = context.createScriptProcessor(2048, 1, 1);
+      const recorder = context.createScriptProcessor(1024, 1, 1);
       recorder.onaudioprocess = ({ inputBuffer }) => receive(inputBuffer.getChannelData(0));
       recorder.connect(context.destination);
       return recorder;
@@ -2038,9 +2058,7 @@
       try {
         await session.audioReady;
         if (activeSession !== session) return;
-        const stream = await navigator.mediaDevices.getUserMedia({
-          audio: { sampleRate: 16000, channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true }
-        });
+        const stream = await openMicrophone();
         if (activeSession !== session) {
           stream.getTracks().forEach(track => track.stop());
           return;
@@ -2057,8 +2075,7 @@
         }
         if (!recorder) throw new Error('El contexto de audio se cerró durante la conexión.');
         session.recorder = recorder;
-        session.micSource = context.createMediaStreamSource(stream);
-        session.micSource.connect(recorder);
+        session.micSource = connectMicrophone(context, stream, recorder);
       } catch (problem) {
         if (activeSession !== session) return;
         console.warn('Silenos Compa: error al preparar la captura del micrófono.', problem);

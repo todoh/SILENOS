@@ -1,6 +1,7 @@
 import { fbank } from './voces-fbank.mjs';
 
 const MODEL = 'https://huggingface.co/mrfakename/AntSpeaker-ONNX/resolve/4d7e9c2/onnx/model.onnx';
+const MODEL_FALLBACK = 'https://huggingface.co/mrfakename/AntSpeaker-ONNX/resolve/main/onnx/model.onnx';
 const RUNTIME = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
 export const VOICES_KEY = 'voces-locales-antspeaker-v1';
 export const BACKUP_FORMAT = 'silenos-voces-antspeaker-v1';
@@ -142,7 +143,8 @@ async function modelBytes() {
   const cache = await globalThis.caches?.open('voces-modelo-v1').catch(() => null);
   let response = await cache?.match(MODEL);
   if (!response) {
-    response = await fetch(MODEL);
+    response = await fetch(MODEL).catch(() => null);
+    if (!response?.ok) response = await fetch(MODEL_FALLBACK);
     if (!response.ok) throw new Error('No se pudo descargar el modelo de voz.');
     await cache?.put(MODEL, response.clone()).catch(() => {});
   }
@@ -155,11 +157,7 @@ async function loadModel() {
       const [ort, bytes] = await Promise.all([import(RUNTIME + 'ort.webgpu.min.mjs'), modelBytes()]);
       ort.env.wasm.numThreads = 1;
       ort.env.wasm.wasmPaths = RUNTIME;
-      try {
-        return { ort, session: await ort.InferenceSession.create(bytes, { executionProviders: ['webgpu', 'wasm'] }) };
-      } catch {
-        return { ort, session: await ort.InferenceSession.create(bytes, { executionProviders: ['wasm'] }) };
-      }
+      return { ort, session: await ort.InferenceSession.create(bytes, { executionProviders: ['wasm'] }) };
     })().catch(error => {
       sessionPromise = null;
       console.warn('Silenos Compa: modelo de voz no disponible.', error);
@@ -280,8 +278,57 @@ export function createRollingSample(capacity) {
   };
 }
 
-export function hasSignal(samples) {
+export function signalLevel(samples) {
+  if (!samples.length) return 0;
+  let sum = 0;
   let energy = 0;
-  for (const sample of samples) energy += sample * sample;
-  return samples.length > 0 && energy / samples.length >= 0.004 ** 2;
+  for (const sample of samples) {
+    sum += sample;
+    energy += sample * sample;
+  }
+  return Math.sqrt(Math.max(0, energy / samples.length - (sum / samples.length) ** 2));
+}
+
+// Keep quieter consonants adjacent to speech, without counting silence as recorded voice.
+export function createVoiceGate() {
+  let background = 0.0003;
+  let previous = [];
+  let tail = 0;
+  return {
+    reset() {
+      background = 0.0003;
+      previous = [];
+      tail = 0;
+    },
+    accept(slice, rate) {
+      const level = signalLevel(slice);
+      const threshold = Math.max(0.0008, background * 3);
+      if (level >= threshold) {
+        tail = Math.round(rate * 0.096);
+      } else {
+        const keep = tail > 0 && level >= Math.max(0.00035, background * 1.4);
+        tail = Math.max(0, tail - slice.length);
+        if (!keep) {
+          background += (level - background) * Math.min(1, slice.length / rate);
+          if (level >= Math.max(0.00035, background * 1.4)) {
+            previous.push(slice.slice());
+            if (previous.length > 3) previous.shift();
+          } else {
+            previous.length = 0;
+          }
+          return null;
+        }
+      }
+      if (!previous.length) return slice;
+      const result = new Float32Array(previous.reduce((total, part) => total + part.length, slice.length));
+      let offset = 0;
+      for (const part of previous) {
+        result.set(part, offset);
+        offset += part.length;
+      }
+      previous.length = 0;
+      result.set(slice, offset);
+      return result;
+    }
+  };
 }

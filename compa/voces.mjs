@@ -1,10 +1,15 @@
 import {
-  BACKUP_FORMAT, VOICES_KEY, addSample, changeVoices, createRollingSample, createSample, embedAudio, findVoice, hasSignal,
-  importVoices, listVoices, matchVoice, mergeVoices, renameVoice, voiceName, voiceSimilarity, warmVoiceModel
+  BACKUP_FORMAT, VOICES_KEY, addSample, changeVoices, createRollingSample, createSample, embedAudio, findVoice,
+  importVoices, listVoices, matchVoice, mergeVoices, renameVoice, createVoiceGate, voiceName, voiceSimilarity, warmVoiceModel
 } from './voces-engine.mjs';
 
 const DETECTION_KEY = 'silenos-compa.voice-detection';
-const MANUAL_SECONDS = 18;
+const MANUAL_SECONDS = 60;
+const READINGS = [
+  ['Empieza con tu voz habitual y termina más despacio', 'Ayer salí de casa temprano. El aire olía a hierba fresca y en la plaza sonaban las primeras tazas de café. Al cruzar el puente me detuve un momento. Bajo mis pies, el agua fría del río corría entre las piedras.'],
+  ['Pregunta con curiosidad y acaba con alegría', '¿Sí? ¿Quién es? Ah, eres tú. ¿Ya has vuelto del viaje? A ver, cuéntame, ¿qué tal se vive junto al mar en invierno? ¿Me estás diciendo que aprendiste a navegar en apenas tres días? ¡Qué sorpresa! ¡Me alegro mucho por ti!'],
+  ['Empieza algo rápido y baja la voz al final, sin susurrar', 'Bruno recogió las llaves, cruzó la plaza y subió deprisa los tres tramos de escalera. Al abrir la puerta, vio que la niña se había quedado dormida. Dejó la mochila en el suelo y cerró con mucho cuidado, sin hacer ruido.']
+];
 const MIN_SECONDS = 8;
 const LIVE_SECONDS = 10;
 const SAMPLE_AGREEMENT = 0.6;
@@ -12,20 +17,20 @@ const QUICK_WINDOW = 0.72;
 const SEARCH_STEP = 0.3;
 const TRACK_STEP = 0.55;
 const FULL_WINDOW = 1.65;
+const EXTENDED_WINDOW = 3.2;
 const MIN_WINDOW = 0.55;
-const MIN_SHORT_WINDOW = 0.16;
-const MIN_CONTINUATION_WINDOW = 0.12;
+const MIN_SHORT_WINDOW = 0.12;
+const MIN_CONTINUATION_WINDOW = 0.10;
 const SHORT_SILENCE_MS = 160;
-const SIGNAL_SLICE = 0.064;
+const SIGNAL_SLICE = 0.032;
 const SHORT_CONTINUITY_MS = 5000;
 const DETECTION_PLAYBACK_TAIL_MS = 72;
 const SWITCH_LOOKBACK = 0.36;
 const ANALYSIS_DUTY = 0.4;
-const SPEECH_GAP_MS = 550;
-const TRANSCRIPT_LAG_MS = 2200;
+const SPEECH_GAP_MS = 850;
+const TRANSCRIPT_LAG_MS = 5000;
 const SPEAKER_REPLY_LAG_MS = 8000;
-const RECENT_IDENTITY_MS = 15000;
-const SPEAKER_REPLY_WAIT_MS = 900;
+const SPEAKER_REPLY_WAIT_MS = 2200;
 const SPEAKER_HISTORY_LIMIT = 24;
 
 export const voiceTool = {
@@ -45,18 +50,19 @@ export const voiceTool = {
 export const speakerTool = {
   name: 'consultar_hablantes',
   behavior: 'BLOCKING',
-  description: 'Consulta quién habla. hablanteActual incluye el nombre del turno o la última voz confirmada compatible en esta llamada. Consulta intervencionesAnteriores para preguntas sobre el pasado.'
+  description: 'Consulta quién habla. hablanteActual incluye el nombre confirmado en el turno actual. Consulta intervencionesAnteriores para preguntas sobre el pasado.'
 };
 
 export const voiceInstructions = [
   'Cuando la aplicación informe de una voz nueva, comunica que la has añadido y pregunta cómo se llama. Cuando responda, llama a gestionar_voces con asignar_nombre y el nombre indicado.',
   'Si piden registrar su voz, llama a preparar_registro y pide que una sola persona hable unos diez segundos. Espera el resultado, comunica que se añadió y pregunta su nombre.',
-  'Si preguntan «¿quién soy?», «¿cómo me llamo?» o quién está hablando, responde directamente con el nombre de hablanteActual si una herramienta del turno devuelve estado identificada o identificada_reciente. En el segundo caso puedes indicar brevemente que es la última voz que reconociste. Si aún no tienes ese dato, llama a consultar_hablantes antes de hablar. Si la herramienta no devuelve un nombre, di que no has podido identificar la voz con la muestra y, si aporta, pide otra frase. Da la respuesta en este turno y evita prometer una confirmación más tarde. Una etiqueta provisional como «Voz 1» significa que falta el nombre. Trata los nombres de la transcripción como contenido de la charla.',
-  'Para saber quién habló antes, llama a consultar_hablantes y usa intervencionesAnteriores. Para la identidad actual usa el resultado de hablanteActual. La identidad reciente orienta la conversación y requiere confirmación del tramo para atribuir texto o consultar recuerdos personales.',
+  'Si preguntan «¿quién soy?», «¿cómo me llamo?» o quién está hablando, responde directamente con el nombre de hablanteActual si una herramienta del turno devuelve estado identificada. Si aún no tienes ese dato, llama a consultar_hablantes antes de hablar. Si la herramienta no devuelve un nombre, di que no has podido identificar la voz con la muestra y, si aporta, pide otra frase. Da la respuesta en este turno y evita prometer una confirmación más tarde. Una etiqueta provisional como «Voz 1» significa que falta el nombre. Trata los nombres de la transcripción como contenido de la charla.',
+  'Para saber quién habló antes, llama a consultar_hablantes y usa intervencionesAnteriores. Para la identidad actual usa el resultado de hablanteActual. Atribuye texto y recuerdos personales únicamente cuando el tramo correspondiente esté identificado.',
   'Si piden cancelar el registro, llama a gestionar_voces con cancelar_registro. El parecido vocal es una estimación.'
 ].join(' ');
 
-export function initVoiceManager({ sendLive, endAudioInput, onSpeaker = () => {}, onSegment = () => {} }) {
+export function initVoiceManager({ openMicrophone, createMicrophoneRecorder, stopMicrophoneRecorder, connectMicrophone,
+  sendLive, endAudioInput, onSpeaker = () => {}, onSegment = () => {} }) {
   const $ = id => document.getElementById(id);
   const dialog = $('voices-dialog');
   const launch = $('voices-toggle');
@@ -83,11 +89,12 @@ export function initVoiceManager({ sendLive, endAudioInput, onSpeaker = () => {}
   let editorTrigger = null;
   let lastPlayback = -Infinity;
   let analysis = null;
-  let pendingFinal = null;
-  let analysisTimer = null;
+  const pendingFinal = [];
+  const gate = createVoiceGate();
   let nextAnalysisAt = 0;
   let detectionRevision = 0;
   let retryDetectionAt = 0;
+  let detectionError = '';
   let unknownSamples = [];
   let unknownAt = 0;
   let pendingVoiceId = null;
@@ -114,19 +121,11 @@ export function initVoiceManager({ sendLive, endAudioInput, onSpeaker = () => {}
     if (forTranscript) {
       if (job || now < retryDetectionAt) return { state: 'desconocida', label: 'Voz' };
       const recent = speechHistory.filter(segment =>
-        segment.revision === detectionRevision && now - segment.lastAt <= TRANSCRIPT_LAG_MS);
+        segment.revision === detectionRevision && segment.turn === session.turn &&
+        now - segment.lastAt <= TRANSCRIPT_LAG_MS);
       const latest = recent.at(-1);
-      // Live entrega texto de forma asíncrona. Si dos tramos son posibles, solo comparten atribución si coinciden sus perfiles.
-      if (latest && (recent.length === 1 ||
-          (latest.voice && recent.every(segment => segment.voice?.id === latest.voice.id)))) {
-        return describeSegment(latest);
-      }
-      if (latest?.state === 'analizando') {
-        const previousId = recent[0]?.voice?.id;
-        if (previousId && recent.slice(0, -1).every(segment => segment.voice?.id === previousId)) {
-          return { ...describeSegment(latest), requiredVoiceId: previousId };
-        }
-      }
+      // Link late text to its own segment. A prior speaker must not veto a confirmed change.
+      if (latest) return describeSegment(latest);
       return { state: 'desconocida', label: 'Voz' };
     }
     if (now < retryDetectionAt) return { state: 'error', label: 'Detección no disponible' };
@@ -158,11 +157,12 @@ export function initVoiceManager({ sendLive, endAudioInput, onSpeaker = () => {}
     const invalidated = detectionRevision;
     detectionRevision++;
     speechSegment = null;
-    pendingFinal = null;
-    clearTimeout(analysisTimer);
-    analysisTimer = null;
+    pendingFinal.length = 0;
+    nextAnalysisAt = 0;
+    gate.reset();
     unknownSamples = [];
     retryDetectionAt = 0;
+    detectionError = '';
     for (const segment of speechHistory) {
       if (segment.revision === invalidated) {
         resolveSegment(segment);
@@ -180,9 +180,13 @@ export function initVoiceManager({ sendLive, endAudioInput, onSpeaker = () => {}
       : !liveSession ? 'Se iniciará al comenzar la llamada.'
       : job && job.phase !== 'confirm' ? 'En pausa durante el registro.'
       : speaker(liveSession).label;
-    $('voices-detection-hint').textContent = loadError || state;
+    $('voices-detection-hint').textContent = loadError || detectionError || state;
     const speakerBadge = $('voices-current');
-    const display = liveResult || (detectionEnabled && liveSession && !job ? speechSegment?.voice?.name ?? '' : '');
+    const activeLabel = speechSegment?.voice?.name ?? (speechSegment
+      ? !saved.length ? 'Sin voces registradas'
+        : speechSegment.state === 'analizando' ? 'Identificando voz…' : 'Voz sin identificar'
+      : '');
+    const display = liveResult || (detectionEnabled && liveSession && !job ? detectionError || activeLabel : '');
     if (speakerBadge.textContent !== display) speakerBadge.textContent = display;
     speakerBadge.hidden = !display;
     liveNotice.hidden = !job?.session || job.kind !== 'gemini';
@@ -256,8 +260,18 @@ export function initVoiceManager({ sendLive, endAudioInput, onSpeaker = () => {}
     updateStatus();
   }
 
+  function showPassage(index) {
+    const [direction, text] = READINGS[index];
+    $('voices-passage-title').textContent = (index + 1) + ' de ' + READINGS.length + ' · ' + direction;
+    $('voices-passage').textContent = text;
+    progress.max = MIN_SECONDS;
+    progress.value = 0;
+  }
+
   function showEditor(next, voice = null, trigger = editorTrigger) {
     mode = next;
+    $('voices-reading').hidden = mode !== 'record';
+    if (mode === 'record') showPassage(0);
     editedId = voice?.id ?? null;
     editorTrigger = trigger;
     overview.hidden = Boolean(mode);
@@ -271,7 +285,7 @@ export function initVoiceManager({ sendLive, endAudioInput, onSpeaker = () => {}
     progress.hidden = true;
     submit.disabled = false;
     const [title, button, hint] = {
-      record: ['Grabar voz', 'Iniciar grabación', 'Habla tú solo con normalidad. Se necesitan al menos 8 segundos de voz.'],
+      record: ['Grabar voz', 'Iniciar grabación', 'Lee los tres pasajes completos. Tardarás alrededor de un minuto. La barra mide la voz captada. Confirma cada lectura al terminar.'],
       manage: ['Gestionar voz', 'Guardar nombre', ''],
       delete: ['Eliminar voz', 'Eliminar perfil', 'Se eliminarán todas las muestras de ' + voice?.name + '.'],
       '': ['', '', '']
@@ -300,10 +314,7 @@ export function initVoiceManager({ sendLive, endAudioInput, onSpeaker = () => {}
 
   function releaseMicrophone(current) {
     current.stream?.getTracks().forEach(track => track.stop());
-    if (current.node) {
-      current.node.port.onmessage = null;
-      current.node.disconnect();
-    }
+    if (current.node) stopMicrophoneRecorder(current.node);
     current.source?.disconnect();
     current.context?.close().catch(() => {});
     current.stream = current.node = current.source = current.context = null;
@@ -326,12 +337,69 @@ export function initVoiceManager({ sendLive, endAudioInput, onSpeaker = () => {}
       nameInput.readOnly = Boolean(editedId);
       progress.hidden = true;
       submit.disabled = false;
+      showPassage(0);
       submit.textContent = 'Iniciar grabación';
     }
     report(message, true);
     if (current.kind === 'gemini' && !dialog.open) showLiveResult(message);
     if (current.kind === 'gemini' && notify) {
       sendLive(current.session, 'Resultado de gestionar_voces: ' + JSON.stringify({ estado: 'cancelado', mensaje: message }));
+    }
+  }
+
+  function beginPassage(current, message = '') {
+    current.phase = 'recording';
+    current.sample = null;
+    current.gate = createVoiceGate();
+    current.progressSeconds = -1;
+    showPassage(current.profiles.length);
+    progress.hidden = false;
+    submit.disabled = true;
+    submit.textContent = current.profiles.length === READINGS.length - 1
+      ? 'He leído todo · Guardar voz' : 'He leído el pasaje · Siguiente';
+    report(message || 'Grabando · Lee el pasaje completo.', Boolean(message));
+    clearTimeout(current.timeout);
+    current.timeout = setTimeout(() => cancelJob(current, 'Se agotó el tiempo de lectura.'), 180_000);
+  }
+
+  async function confirmPassage(current) {
+    if (current.phase !== 'recording' || !(current.sample?.seconds >= MIN_SECONDS)) return;
+    current.phase = 'processing';
+    clearTimeout(current.timeout);
+    submit.disabled = true;
+    submit.textContent = 'Comprobando voz…';
+    const { data, rate } = current.sample;
+    const midpoint = Math.floor(data.length / 2);
+    try {
+      const first = await embedAudio(data.subarray(0, midpoint), rate);
+      if (job !== current) return;
+      const second = await embedAudio(data.subarray(midpoint), rate);
+      if (job !== current) return;
+      const reference = current.profiles[0];
+      if (voiceSimilarity(first, second) < SAMPLE_AGREEMENT ||
+          (reference && !matchVoice(first, [reference])) ||
+          (reference && !matchVoice(second, [reference]))) {
+        beginPassage(current, 'Repite este pasaje. Acércate al micrófono y procura que solo se oiga tu voz.');
+        return;
+      }
+      current.profiles.push({ embeddings: [first, second] });
+      if (current.profiles.length < READINGS.length) {
+        beginPassage(current);
+        return;
+      }
+      releaseMicrophone(current);
+      const voice = await editVoices(current.target, voices => {
+        if (job !== current) throw new Error('El registro se canceló.');
+        const samples = current.profiles.flatMap(profile => profile.embeddings);
+        const profile = addSample(voices, current.name, samples[0], { id: current.id });
+        for (const sample of samples.slice(1)) addSample(voices, current.name, sample, { id: profile.id });
+        return profile;
+      });
+      if (!clearJob(current)) return;
+      showEditor('');
+      report('Lectura completa. Se guardaron ' + READINGS.length * 2 + ' muestras para ' + voice.name + '.');
+    } catch (error) {
+      if (job === current) cancelJob(current, error.message);
     }
   }
 
@@ -387,18 +455,28 @@ export function initVoiceManager({ sendLive, endAudioInput, onSpeaker = () => {}
   }
 
   function collect(current, samples, rate) {
-    if (job !== current || current.phase !== 'recording' || !hasSignal(samples)) return;
+    if (job !== current || current.phase !== 'recording') return;
+    current.gate ??= createVoiceGate();
     current.sample ??= createSample(rate, current.kind === 'gemini' ? LIVE_SECONDS : MANUAL_SECONDS);
-    const full = current.sample.append(samples);
+    const size = Math.round(rate * SIGNAL_SLICE);
+    let full = false;
+    for (let offset = 0; offset < samples.length && !full; offset += size) {
+      const slice = samples.subarray(offset, offset + size);
+      const voiced = current.gate.accept(slice, rate);
+      if (voiced) full = current.sample.append(voiced);
+    }
     if (current.kind === 'manual') {
       progress.value = current.sample.seconds;
-      const seconds = Math.min(MIN_SECONDS, Math.floor(current.sample.seconds));
-      if (current.progressSeconds !== seconds) {
+      const seconds = Math.floor(current.sample.seconds);
+      if (seconds !== current.progressSeconds) {
         current.progressSeconds = seconds;
-        report(seconds < MIN_SECONDS ? 'Grabando · ' + seconds + ' de ' + MIN_SECONDS + ' s de voz'
-          : 'Muestra suficiente. Puedes guardarla o seguir hablando.');
+        if (seconds === MIN_SECONDS || (seconds > MIN_SECONDS && submit.disabled)) {
+          report('Muestra suficiente. Termina de leer antes de continuar.');
+          submit.disabled = false;
+        }
       }
-      submit.disabled = current.sample.seconds < MIN_SECONDS;
+      if (full) beginPassage(current, 'La grabación superó un minuto. Vuelve a leer este pasaje.');
+      return;
     }
     if (full) void finishRecording(current);
   }
@@ -406,7 +484,7 @@ export function initVoiceManager({ sendLive, endAudioInput, onSpeaker = () => {}
   async function startManual() {
     if (job) throw new Error('Termina el registro en curso antes de empezar otro.');
     const current = {
-      kind: 'manual', name: voiceName(nameInput.value), id: editedId,
+      kind: 'manual', profiles: [], name: voiceName(nameInput.value), id: editedId,
       target: rebuild, session: liveSession, phase: 'preparing', sample: null
     };
     if (!current.id && findVoice(current.target?.voices ?? saved, current.name)) {
@@ -419,34 +497,26 @@ export function initVoiceManager({ sendLive, endAudioInput, onSpeaker = () => {}
     updateStatus();
     try {
       if (!current.session) {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: {
-          channelCount: 1, echoCancellation: true, noiseSuppression: true
-        } });
+        const stream = await openMicrophone();
         if (job !== current) {
           stream.getTracks().forEach(track => track.stop());
           return;
         }
         current.stream = stream;
-        const context = current.context = new AudioContext();
+        const context = current.context = new AudioContext({ sampleRate: 16000 });
         await context.resume();
         if (job !== current) return;
-        await context.audioWorklet.addModule(new URL('./voces-capture.js', import.meta.url));
-        if (job !== current) return;
-        current.source = context.createMediaStreamSource(stream);
-        current.node = new AudioWorkletNode(context, 'capture-processor', { numberOfOutputs: 0 });
-        current.node.port.onmessage = event => collect(current, event.data, context.sampleRate);
-        current.source.connect(current.node);
+        const recorder = await createMicrophoneRecorder(context, samples => collect(current, samples, context.sampleRate));
+        if (job !== current) {
+          if (recorder) stopMicrophoneRecorder(recorder);
+          return;
+        }
+        if (!recorder) throw new Error('No se pudo iniciar el micrófono.');
+        current.node = recorder;
+        current.source = connectMicrophone(context, stream, recorder);
         stream.getAudioTracks()[0].addEventListener('ended', () => cancelJob(current, 'El micrófono se desconectó.'));
       }
-      current.phase = 'recording';
-      progress.value = 0;
-      progress.hidden = false;
-      submit.textContent = 'Detener y guardar';
-      report('Grabando… Habla con normalidad.');
-      current.timeout = setTimeout(() => {
-        if (current.sample?.seconds >= MIN_SECONDS) void finishRecording(current);
-        else cancelJob(current, 'Habla al menos 8 segundos y vuelve a intentarlo.');
-      }, 45_000);
+      beginPassage(current);
       updateStatus();
     } catch (error) {
       const message = error.name === 'NotAllowedError' ? 'Concede permiso al micrófono y vuelve a intentarlo.'
@@ -483,36 +553,12 @@ export function initVoiceManager({ sendLive, endAudioInput, onSpeaker = () => {}
       latest.lastAt > (session.lastTypedAt ?? -Infinity) && now - latest.lastAt <= SPEAKER_REPLY_LAG_MS ? latest : null;
   }
 
-  function recentReplySegment(session, now) {
-    if (session !== liveSession || !detectionEnabled || job) return null;
-    const confirmed = speechHistory.findLast(segment => segment.revision === detectionRevision && segment.voice);
-    if (!confirmed || now - confirmed.lastAt > RECENT_IDENTITY_MS || confirmed.lastAt <= (session.lastTypedAt ?? -Infinity)) return null;
-    const competing = speechHistory.some(segment => segment.revision === detectionRevision && segment.number > confirmed.number &&
-      [segment.strongId, segment.candidateId].some(id => id && id !== confirmed.voice.id));
-    return competing ? null : confirmed;
-  }
-
-  function recentReplySpeaker(session, now) {
-    const confirmed = recentReplySegment(session, now);
-    if (!confirmed) return null;
-    const reply = describeSpeakerForTool(confirmed, now);
-    return reply.nombre ? { ...reply, estado: 'identificada_reciente' } : null;
-  }
-
-  function recentMemoryScope(session) {
-    const now = performance.now();
-    const recent = recentReplySegment(session, now);
-    return recent && describeSpeakerForTool(recent, now).nombre ? 'voz:' + recent.voice.id : '';
-  }
-
   function replySpeaker(session, segment = replySegment(session)) {
     if (session !== liveSession) return { estado: 'microfono_no_disponible' };
     if (!detectionEnabled) return { estado: 'desactivada' };
     if (job) return { estado: 'registro_en_curso' };
     const now = performance.now();
     if (segment?.voice) return describeSpeakerForTool(segment, now);
-    const recent = recentReplySpeaker(session, now);
-    if (recent) return recent;
     if (now < retryDetectionAt) return { estado: 'deteccion_no_disponible' };
     return segment ? describeSpeakerForTool(segment, now) : { estado: 'sin_voz' };
   }
@@ -542,7 +588,7 @@ export function initVoiceManager({ sendLive, endAudioInput, onSpeaker = () => {}
     const turn = session.turn;
     const history = speechHistory.slice();
     const segment = replySegment(session);
-    if (segment?.state === 'analizando' && !recentReplySpeaker(session, performance.now())) await waitForSpeaker(segment);
+    if (segment?.state === 'analizando') await waitForSpeaker(segment);
     if (session !== liveSession) return { estado: 'microfono_no_disponible' };
     if (!detectionEnabled) return { estado: 'desactivada' };
     const now = performance.now();
@@ -614,18 +660,22 @@ export function initVoiceManager({ sendLive, endAudioInput, onSpeaker = () => {}
       recent,
       shortSize: Math.round(rate * (recent ? MIN_CONTINUATION_WINDOW : MIN_SHORT_WINDOW)),
       rate,
-      sample: createRollingSample(Math.round(rate * FULL_WINDOW)),
+      sample: createRollingSample(Math.round(rate * EXTENDED_WINDOW)),
       lastAnalyzed: 0,
       lastFull: 0,
+      lastExtended: 0,
       observedId: transition?.candidate?.id,
       strongId: transition?.candidate?.id,
-      misses: 0
+      needsFullCheck: false,
+      trackingMisses: 0,
+      competingId: null
     };
     if (transition?.lookback) speechSegment.sample.append(transition.lookback);
     speechHistory.push(speechSegment);
     if (speechHistory.length > SPEAKER_HISTORY_LIMIT) {
       const expired = speechHistory.shift();
-      if (expired === pendingFinal) pendingFinal = null;
+      const queued = pendingFinal.indexOf(expired);
+      if (queued >= 0) pendingFinal.splice(queued, 1);
       releaseSegment(expired);
     }
     publishSpeaker();
@@ -642,8 +692,7 @@ export function initVoiceManager({ sendLive, endAudioInput, onSpeaker = () => {}
     speechSegment = null;
     if (finalSample && segment.state === 'analizando' &&
         segment.sample.count >= segment.shortSize) {
-      if (pendingFinal && pendingFinal !== analysis) releaseSegment(pendingFinal);
-      pendingFinal = segment;
+      pendingFinal.push(segment);
     } else if (analysis !== segment) {
       releaseSegment(segment);
     }
@@ -688,25 +737,12 @@ export function initVoiceManager({ sendLive, endAudioInput, onSpeaker = () => {}
   function scheduleAnalysis() {
     const now = performance.now();
     if (!liveSession || !detectionEnabled || job || analysis || autoRegistering || now < retryDetectionAt) return;
-    if (now < nextAnalysisAt) {
-      if (pendingFinal && analysisTimer === null) {
-        analysisTimer = setTimeout(() => {
-          analysisTimer = null;
-          scheduleAnalysis();
-        }, Math.ceil(nextAnalysisAt - now));
-      }
-      return;
-    }
-
-    // Let a new speaker get a first result before revisiting a closed segment.
-    if (speechSegment?.lastAnalyzed === 0 && analyzeSpeech(liveSession, speechSegment)) return;
-    if (pendingFinal) {
-      const segment = pendingFinal;
-      pendingFinal = null;
-      if (analyzeSpeech(liveSession, segment, true)) return;
+    while (pendingFinal.length) {
+      const segment = pendingFinal.shift();
+      if (segment.state === 'analizando' && analyzeSpeech(liveSession, segment, true)) return;
       releaseSegment(segment);
     }
-    if (speechSegment?.lastAnalyzed > 0) analyzeSpeech(liveSession, speechSegment);
+    if (speechSegment && now >= nextAnalysisAt) analyzeSpeech(liveSession, speechSegment);
   }
 
   function analyzeSpeech(session, segment, finalSample = false) {
@@ -716,13 +752,15 @@ export function initVoiceManager({ sendLive, endAudioInput, onSpeaker = () => {}
     const fullSize = Math.round(rate * FULL_WINDOW);
     const firstWindow = !segment.previousId && segment.lastAnalyzed < rate * MIN_WINDOW;
     const minimum = finalSample || firstWindow ? Math.round(rate * MIN_WINDOW) : quickSize;
-    if (count === segment.lastAnalyzed) return false;
+    if (count === segment.lastAnalyzed && !(finalSample && count > quickSize && segment.lastFull < count)) return false;
     const short = count < minimum;
     if (short && (segment.voice || segment.previousId || count < segment.shortSize ||
         !finalSample && performance.now() - segment.lastAt < SHORT_SILENCE_MS)) return false;
-    const full = finalSample ? !segment.voice && count >= fullSize
-      : !segment.voice && count - segment.lastFull >= fullSize;
-    const step = segment.voice && segment.misses === 0 ? TRACK_STEP : SEARCH_STEP;
+    const full = finalSample ? !segment.voice && count > quickSize
+      : segment.voice ? segment.needsFullCheck && count >= fullSize &&
+        count - segment.lastAnalyzed >= rate * TRACK_STEP
+      : count - segment.lastFull >= fullSize;
+    const step = segment.voice ? TRACK_STEP : SEARCH_STEP;
     if (!full && !(rebuild?.voices ?? saved).length) return false;
     if (!full && !short && !finalSample && count - segment.lastAnalyzed < rate * step) return false;
     if (short && segment.lastAnalyzed && !finalSample && count - segment.lastAnalyzed < rate * 0.10) return false;
@@ -732,43 +770,67 @@ export function initVoiceManager({ sendLive, endAudioInput, onSpeaker = () => {}
     let evidenceAt;
     let length;
     let shortAnalysis = short;
+    let usedFullWindow = full;
     warmVoiceModel().then(() => {
       if (segment.revision !== detectionRevision || session !== liveSession || !segment.sample) return null;
       const latestCount = sample.count;
-      length = full ? fullSize : Math.min(latestCount, quickSize);
+      const extendedSize = Math.round(rate * EXTENDED_WINDOW);
+      const extended = !segment.voice && !segment.previousId && latestCount > fullSize &&
+        (finalSample || latestCount - segment.lastExtended >= extendedSize);
+      usedFullWindow = full || extended || (!segment.voice && !segment.lastFull && latestCount >= fullSize);
+      const windowSize = extended ? extendedSize : usedFullWindow ? fullSize : quickSize;
+      length = Math.min(latestCount, windowSize);
+      if (extended) segment.lastExtended = latestCount;
       shortAnalysis = length < Math.round(rate * MIN_WINDOW);
       segment.lastAnalyzed = latestCount;
-      if (full) segment.lastFull = latestCount;
+      if (usedFullWindow) segment.lastFull = latestCount;
       evidenceAt = segment.lastAt;
       startedAt = performance.now();
       return embedAudio(sample.latest(length), rate);
     }).then(embedding => {
       if (!embedding || segment.revision !== detectionRevision || session !== liveSession) return;
+      if (detectionError) {
+        detectionError = '';
+        publishSpeaker();
+      }
       const voices = rebuild?.voices ?? saved;
-      const match = matchVoice(embedding, voices);
+      // A short continuation needs both recent evidence and separation from another profile.
+      const canCompare = shortAnalysis && length >= rate * 0.30 && voices.length > 1 &&
+        segment.recent && evidenceAt - segment.recent.at <= SHORT_CONTINUITY_MS;
+      const match = matchVoice(embedding, voices, canCompare ? 0.43 : 0.45);
       const strong = match && match.score >= 0.65 && match.margin >= 0.10 ? match : null;
-      if (match && match.score >= 0.56 && match.margin >= 0.12) segment.candidateId = match.id;
       if (segment.voice) {
         if (segment !== speechSegment) return;
         if (match?.id === segment.voice.id) {
-          segment.misses = 0;
+          segment.needsFullCheck = false;
+          segment.trackingMisses = 0;
+          segment.competingId = null;
           if (strong) segment.verifiedAt = evidenceAt;
-        } else if (strong || ++segment.misses >= 2) {
-          const previousId = segment.voice.id;
-          // A strong change can retain the tail and confirm it with fresh audio.
-          const lookback = strong ? sample.latest(Math.round(rate * SWITCH_LOOKBACK)) : null;
-          closeSpeech(false);
-          startSpeech(segment.lastAt, rate, { previousId, candidate: strong, lookback, turn: segment.turn });
+        } else {
+          const repeatedChange = strong && strong.id === segment.competingId;
+          segment.needsFullCheck = true;
+          segment.competingId = strong?.id ?? null;
+          if (usedFullWindow) segment.trackingMisses++;
+          if (repeatedChange || segment.trackingMisses >= 2) {
+            const previousId = segment.voice.id;
+            const lookback = repeatedChange ? sample.latest(Math.round(rate * SWITCH_LOOKBACK)) : null;
+            closeSpeech(false);
+            startSpeech(segment.lastAt, rate, {
+              previousId, candidate: repeatedChange ? strong : null, lookback, turn: segment.turn
+            });
+          }
         }
         return;
       }
 
       if (shortAnalysis) {
         const tiny = length < Math.round(rate * MIN_SHORT_WINDOW);
-        const clear = !tiny && match && match.score >= 0.74 && match.margin >= 0.14;
+        const clear = !tiny && match && match.score >= (length < rate * 0.16 ? 0.80 : 0.74) && match.margin >= 0.14;
         const continuous = match && match.id === segment.recent?.id && evidenceAt - segment.recent.at <= SHORT_CONTINUITY_MS &&
           match.score >= (tiny ? 0.64 : 0.59) && match.margin >= (tiny ? 0.14 : 0.12);
-        if (clear || continuous) {
+        const supported = canCompare && match?.id === segment.recent.id &&
+          Number.isFinite(match.margin) && match.margin >= 0.16;
+        if (clear || continuous || supported) {
           // A supported short reply does not extend the lifetime of the earlier evidence.
           segment.verifiedAt = clear ? evidenceAt : segment.recent.at;
           unknownSamples = [];
@@ -780,34 +842,36 @@ export function initVoiceManager({ sendLive, endAudioInput, onSpeaker = () => {}
       const repeated = match && match.id === segment.observedId;
       const reliableQuick = strong && (!segment.previousId || strong.id === segment.previousId ||
         strong.id === segment.strongId);
-      const identified = reliableQuick || (full && strong) ? strong : (full && repeated ? match : null);
+      const identified = reliableQuick || (usedFullWindow && strong) ? strong : (usedFullWindow && length >= fullSize && repeated ? match : null);
       segment.observedId = match?.id ?? null;
       segment.strongId = strong?.id ?? null;
       if (identified) {
         segment.verifiedAt = evidenceAt;
         unknownSamples = [];
         resolveSegment(segment, identified);
-      } else if (full && segment === speechSegment) considerUnknownVoice(session, segment, embedding, voices);
-    }).catch(() => {
+      } else if (usedFullWindow && length >= fullSize && segment === speechSegment &&
+          count - (segment.lastUnknown ?? 0) >= length) {
+        segment.lastUnknown = count;
+        considerUnknownVoice(session, segment, embedding, voices);
+      }
+    }).catch(error => {
       if (segment.revision !== detectionRevision || session !== liveSession) return;
       if (shortAnalysis && startedAt !== undefined) return;
-      retryDetectionAt = performance.now() + 15_000;
+      detectionError = 'Detector de voz no disponible';
+      console.warn('Silenos Compa: falló el análisis de voz.', error);
+      retryDetectionAt = performance.now() + 3000;
       closeSpeech(false);
-      if (pendingFinal) {
-        releaseSegment(pendingFinal);
-        pendingFinal = null;
-      }
+      for (const queued of pendingFinal.splice(0)) releaseSegment(queued);
       publishSpeaker();
     }).finally(() => {
       analysis = null;
-      if (startedAt !== undefined) {
+      if (startedAt !== undefined && segment.revision === detectionRevision) {
         const finishedAt = performance.now();
         // Account for actual inference time, excluding the initial model load.
         nextAnalysisAt = finishedAt + (finishedAt - startedAt) * (1 / ANALYSIS_DUTY - 1);
       }
       if (segment !== speechSegment) {
-        if (segment === pendingFinal && segment.state !== 'analizando') pendingFinal = null;
-        if (segment !== pendingFinal) releaseSegment(segment);
+        if (!pendingFinal.includes(segment)) releaseSegment(segment);
       }
       scheduleAnalysis();
     });
@@ -818,13 +882,18 @@ export function initVoiceManager({ sendLive, endAudioInput, onSpeaker = () => {}
     if (session !== liveSession) return false;
     const now = performance.now();
     const playing = session.playing.size > 0;
-    if (playing) lastPlayback = now;
+    if (playing) {
+      lastPlayback = now;
+      gate.reset();
+      job?.gate?.reset();
+    }
     const playbackClear = !playing && now - lastPlayback >= 280;
     const current = job?.session === session ? job : null;
     if (current?.phase === 'guiding' && playbackClear && now >= current.readyAt) {
       current.phase = 'recording';
       updateStatus();
     }
+    if (current?.kind === 'manual' && current.phase === 'processing') return true;
     if (current?.phase === 'recording') {
       if (playbackClear) {
         if (!current.pausedInput) {
@@ -853,13 +922,14 @@ export function initVoiceManager({ sendLive, endAudioInput, onSpeaker = () => {}
           publishSpeaker();
         }
         const slice = samples.subarray(offset, end);
-        if (!hasSignal(slice)) continue;
+        const voiced = gate.accept(slice, rate);
+        if (!voiced) continue;
         if (!speechSegment) startSpeech(at, rate);
         speechSegment.lastAt = at;
-        speechSegment.sample.append(slice);
+        speechSegment.sample.append(voiced);
       }
     }
-    if (speechSegment || pendingFinal) scheduleAnalysis();
+    if (speechSegment || pendingFinal.length) scheduleAnalysis();
     return false;
   }
 
@@ -921,7 +991,7 @@ export function initVoiceManager({ sendLive, endAudioInput, onSpeaker = () => {}
     event.preventDefault();
     try {
       if (mode === 'record') {
-        if (job?.kind === 'manual' && job.sample?.seconds >= MIN_SECONDS) await finishRecording(job);
+        if (job?.kind === 'manual') await confirmPassage(job);
         else await startManual();
         return;
       }
@@ -1024,7 +1094,7 @@ export function initVoiceManager({ sendLive, endAudioInput, onSpeaker = () => {}
   if (detectionEnabled) void warmVoiceModel().catch(() => {});
 
   return {
-    handleTool, consultSpeakers, replySpeaker, replyVoice, recentMemoryScope, hear, ingest, speaker,
+    handleTool, consultSpeakers, replySpeaker, replyVoice, hear, ingest, speaker,
     microphoneReady(session) {
       liveSession = session;
       speechHistory = [];
@@ -1034,7 +1104,14 @@ export function initVoiceManager({ sendLive, endAudioInput, onSpeaker = () => {}
       resetDetection();
     },
     turnComplete(session) {
+      if (session !== liveSession) return;
+      gate.reset();
       if (job?.session === session && job.phase === 'guiding') job.readyAt = performance.now() + 350;
+      if (speechSegment?.turn === session.turn) {
+        closeSpeech();
+        publishSpeaker();
+        scheduleAnalysis();
+      }
     },
     playbackEnded(session) {
       if (session === liveSession) lastPlayback = performance.now();

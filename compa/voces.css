@@ -171,3 +171,8 @@
   #voices-toggle { min-width: 44px; padding-inline: 10px; }
   .voices-settings { gap: 6px; }
 }
+
+#voices-dialog:has(#voices-reading:not([hidden])) { width: min(720px, calc(100% - 24px)); }
+#voices-reading { padding: 16px; background: #f5f5f3; border-radius: 10px; }
+#voices-dialog #voices-passage { margin-top: 10px; font-size: clamp(1.2rem, 3vw, 1.55rem); line-height: 1.5; }
+#voices-dialog #voices-passage-title { font-size: 1rem; color: #48554a; }
