@@ -1,0 +1,56 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Motril · Atlas 3D</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#619fd0,#dae9eb 49%,#bbd6df);color:white;font:14px system-ui;overflow:hidden}canvas{display:block}header,nav,footer,aside{position:fixed;z-index:1;display:flex;align-items:center;gap:6px;padding:7px;background:#10242ae8;box-shadow:0 5px 25px #00131e40;border:1px solid #ffffff30;border-radius:16px;backdrop-filter:blur(16px)}header{left:20px;top:20px;padding:13px 20px;gap:15px}b{font-size:21px;letter-spacing:1px}small{display:block;font-size:10px;letter-spacing:2px;color:#99ebd9}nav{top:20px;right:20px}button,select{background:transparent;color:white;font:inherit;border:0;border-radius:10px;padding:11px;cursor:pointer}option{background:#10242a}button:hover,select:hover{background:#ffffff24}.on{background:#9df4d7!important;color:#093b37}aside{right:20px;top:100px;flex-direction:column}aside button{font-size:19px;width:42px}footer{bottom:22px;left:50%;transform:translateX(-50%);flex-direction:column;width:max-content;max-width:96vw;padding:12px 21px;text-align:center;font-size:12px}#pos{font-variant-numeric:tabular-nums;color:#a7f7e2}a{color:inherit}details{font-size:11px;color:#cddde0;max-width:430px}summary{cursor:pointer}svg{width:43px}#msg{position:fixed;top:25%;width:100%;text-align:center;pointer-events:none;text-shadow:0 1px 5px black}
+@media(max-width:740px){nav{top:99px;left:10px;right:auto}header{left:10px}aside{top:170px;right:8px}button{padding:9px;font-size:12px}}
+dialog{background:#10242af7;color:white;border:1px solid #ffffff44;border-radius:22px;padding:24px;width:min(410px,94vw);box-shadow:0 12px 55px #0006}dialog::backdrop{background:#08191f77;backdrop-filter:blur(4px)}dialog h2{margin:12px 0 20px}dialog input{width:100%;padding:13px;border-radius:10px;border:none;font:inherit}dialog button{width:100%;margin-top:8px;background:#ffffff13}#cancel{float:right;width:auto;margin:0}#light{padding:10px;background:#122e33;position:fixed;left:20px;top:104px;z-index:2;border-radius:12px}#hour{vertical-align:middle;accent-color:#91f2d5;width:100px}@media(max-width:740px){#light{top:166px;left:10px}}
+[hidden]{display:none!important} #clock{font-variant-numeric:tabular-nums} #plaza{background:#27554e} #light{width:min(288px,calc(100vw - 90px));padding:12px 15px;background:#10242af0;border:1px solid #ffffff30;box-shadow:0 6px 24px #0003;border-radius:16px;backdrop-filter:blur(16px);font-size:12px}
+#light div{display:flex;align-items:center;justify-content:space-between;gap:3px}
+#clock{font-size:23px;font-weight:600}#phase{color:#9df4d7;margin-right:auto;padding-left:6px}
+#light button{padding:5px 3px;font-size:12px}#light #now{background:#ffffff19;padding:6px 10px}
+#light #hour{width:100%;margin:16px 0 8px;appearance:none;height:7px;border-radius:8px;cursor:pointer}
+#hour::-webkit-slider-thumb{appearance:none;width:17px;height:17px;border-radius:50%;background:white;box-shadow:0 1px 5px #0008}
+#date{margin-top:5px;color-scheme:dark;font:inherit;color:#c6dadb;border:none;background:transparent}
+@media(max-height:600px){#light{top:auto;bottom:8px}footer{display:none}}
+#activity{display:flex;align-items:center;gap:12px}#pace{color:#ffdc9e}#audioButton{padding:5px 9px;background:#ffffff19}#volume{width:90px;accent-color:#9df4d7}
+@media(max-height:600px){footer:has(#activity:not([hidden])){display:flex;bottom:5px;left:auto;right:4px;transform:none}footer:has(#activity:not([hidden]))>:not(#activity){display:none}}
+#cerroMenu{margin-top:12px;padding:12px;background:#224742;border-radius:12px;font-size:13px;color:white}#cerroMenu button{width:auto;padding:8px;font-size:13px}dialog{max-height:90vh;overflow:auto} #boot{position:fixed;inset:0;z-index:1000;background:radial-gradient(ellipse at 50% 70%,#15383e,#09191f 78%);display:grid;place-items:center;transition:opacity .32s ease}
+#boot>div{width:min(245px,65vw);text-align:center}
+#boot small{letter-spacing:.34em;color:#e5fff7;font-size:13px;font-weight:600}
+#boot span{font-size:12px;color:#a8c9ca}
+#progress{appearance:none;display:block;margin:20px auto 13px;width:100%;height:3px;border:0;border-radius:4px;overflow:hidden;background:#ffffff20}
+#progress::-webkit-progress-bar{background:transparent}
+#progress::-webkit-progress-value{background:#96f0d7;transition:width .18s ease}
+#progress::-moz-progress-bar{background:#96f0d7}
+</style><div id="boot" role="status" aria-live="polite">
+ <div><small>MOTRIL &nbsp; / &nbsp; 3D</small><progress id="progress" max="100" value="2" aria-label="Carga del mapa"></progress><span id="loadText">Preparando el mapa</span></div>
+</div>
+<script>
+let loadFailed=false
+function loadStep(n,label){
+ if(loadFailed)return
+ const bar=document.getElementById('progress')
+ if(!bar)return
+ bar.value=Math.max(bar.value,n)
+ document.getElementById('loadText').textContent=label
+}
+function loadError(){
+ const elem=document.getElementById('loadText')
+ if(!elem)return
+ elem.textContent='No se pudo cargar el mapa. Comprueba los archivos y recarga.'
+ loadFailed=true
+}
+addEventListener('error',e=>{if(e.error||e.target.tagName==='SCRIPT')loadError()},true)
+</script>
+
+<dialog id="pick"><button id="cancel" aria-label="Cerrar">✕</button><small>RECORRIDO A PIE</small><h2>¿Dónde quieres aparecer?</h2><input list="names" id="street" placeholder="Busca una calle o plaza" autocomplete="off"><datalist id="names"></datalist><button class="on" id="start">Ir a esta calle</button><button id="map">Elegir un punto en el mapa</button><details id="cerroMenu" open><summary>Cerro de la Virgen · Parque de América</summary><button id="templo7">Santuario</button><button id="rampa7">Rampa oeste</button><button id="jardin7">Jardines</button><button id="vista7">Mirador</button><button id="lago7">Estanque</button><button id="skate7">Skatepark</button><button id="juegos7">Juegos</button></details><button id="plaza">Plaza de España · Zona piloto</button><button id="paseo5">Magnolios de la plaza · Vista norte</button><button id="cafe5">Terrazas y aparcamiento</button><button id="sur5">Comercios · Vista sur</button><button id="traffic">Tráfico · Calle Trinidad</button></dialog>
+<section id="light" aria-label="Iluminación solar de Motril">
+<div><output id="clock"></output><span id="phase"></span><button id="now">Ahora</button></div>
+<input id="hour" type="range" min="0" max="1439" step="1" aria-label="Hora local de Motril">
+<div><button id="sunrise" data-moment="rise" title="Amanecer"></button><button data-moment="noon">Mediodía</button><button id="sunset" data-moment="set" title="Puesta de sol"></button><button data-moment="night">Noche</button></div>
+<input aria-label="Fecha en Motril" type="date" id="date" min="1970-01-01" max="2099-12-31">
+</section><header><svg viewBox="0 0 50 50" fill="none" stroke="#91f2d5" stroke-width="2"><path d="M2 32L19 9 29 23 36 15 48 32M10 32L19 20 28 32M2 39Q13 35 25 39T48 39"/></svg><div><small>COSTA TROPICAL</small><b>Motril 3D</b></div><select id="place"><option>Panorámica</option><option>Motril</option><option>Puerto</option><option>Salobreña</option><option>Guadalfeo</option><option>Rules</option><option>Calahonda</option><option>Parque de América</option></select></header>
+<nav><button id="mode" class="on">Ortofoto</button><button id="walk">A pie</button></nav>
+<aside><button id="north" title="Orientar al norte">↑<br>N</button><button id="plus">+</button><button id="minus">−</button><button id="home" title="Vista inicial">⌂</button></aside>
+<footer><div id="activity" hidden><span id="pace"></span><button id="audioButton">Silenciar</button><input id="volume" type="range" min="0" max="100" value="44" aria-label="Volumen del ambiente 3D"></div><small id="district" hidden>CENTRO · ZONA PILOTO 500 × 500 M</small><span id="pos"></span><span id="help"></span><details><summary>Fuentes y precisión</summary>Santuario y parque reconstruidos a partir de fotografías, Catastro y OSM. Cotas intermedias, arquitectura y vegetación aproximadas. Peatones, circulación, horarios y sonido sintetizado son simulaciones locales. IGN y CNIG · MDT05 y ortofotos PNOA MA · ETRS89 / UTM 30N. Relieve 1× con detalle adaptativo. Mar simulado. Dirección General del Catastro, autora y propietaria de las geometrías de Motril. PNOA-LiDAR IGN · 209 alturas puntuales, 22.559 estimadas por color y plantas, resto a 3 m/planta. Calles © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap · ODbL</a>. Anchos, aceras y mobiliario parcialmente estimados. <a href="https://commons.wikimedia.org/wiki/File:Motril_-_Ayuntamiento_02.jpg">Foto del Ayuntamiento · CC0</a>. Materiales CC0 de <a href="https://polyhaven.com/">Poly Haven</a>. Ortofoto PNOA MA y referencia regional Sentinel-2 cloudless 2023 © EOX, datos Copernicus modificados. Otras fachadas, comercios, terrazas, mobiliario, árboles y vehículos son recreaciones aproximadas sobre cartografía OSM. Colisiones en huellas catastrales de Motril y troncos.<p><a href="MTN50-1055-2008-cns-Motril.jpg" target="_blank">MTN50 · 2008</a> · <a href="Gemini_Generated_Image_c422ce760d8fe719.jpeg" target="_blank">Referencia visual</a> · <a href="Gemini_Generated_Image_be8898c7100997b5.jpeg" target="_blank">Relieve ilustrativo</a></p></details></footer>
+<div id="msg"></div>
+<script defer src="three.js" onload="loadStep(5,'Cargando relieve y ortofotos')"></script><script defer src="orbit.js" onload="loadStep(9,'Cargando relieve y ortofotos')"></script><script defer src="relieve-1.js"></script><script defer src="relieve-2.js"></script><script defer src="relieve-3.js"></script><script defer src="mdt.js" onload="loadStep(13,'Cargando relieve y ortofotos')"></script><script defer src="fotos.js" onload="loadStep(17,'Cargando relieve y ortofotos')"></script><script defer src="casas.js" onload="loadStep(21,'Cargando relieve y ortofotos')"></script><script defer src="entorno.js" onload="loadStep(25,'Cargando relieve y ortofotos')"></script><script defer src="red.js" onload="loadStep(29,'Cargando la ciudad')"></script><script defer src="materiales.js" onload="loadStep(33,'Cargando la ciudad')"></script><script defer src="lugares.js" onload="loadStep(37,'Cargando la ciudad')"></script><script defer src="sentidos.js" onload="loadStep(41,'Cargando la ciudad')"></script><script defer src="copas.js" onload="loadStep(45,'Cargando la ciudad')"></script><script defer src="parqueDatos.js" onload="loadStep(49,'Cargando la ciudad')"></script><script defer src="materialParque.js" onload="loadStep(53,'Cargando la ciudad')"></script><script defer src="base7.js" onload="loadStep(57,'Cargando la ciudad')"></script><script defer src="atlas.js" onload="loadStep(61,'Cargando la ciudad')"></script></html>
